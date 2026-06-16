@@ -1,288 +1,368 @@
-# Guía de Exposición: Seguridad y Auditoría de Redes (Capas 2 y 3)
+# Guía de Exposición Expandida y Técnica: Seguridad y Auditoría de Redes (Capas 2 y 3)
 ## Guía Oficial del Expositor | Redes Informáticas II
 
-Esta guía está diseñada para estructurar tu exposición diapositiva por diapositiva. Para cada una de las 15 secciones de la presentación, encontrarás el **Sustento Teórico**, el **Flujo de Interacción** (qué botones presionar o configurar en el simulador) y el **Guión Sugerido** (qué decir en voz alta con tono profesional e ingenieril).
+Esta guía está estructurada para ser utilizada por **tres (3) integrantes**, dividiendo las 15 diapositivas en bloques iguales de **5 diapositivas por persona**. Para cada diapositiva, se ha ampliado el **Sustento Teórico Detallado** con explicaciones profundas bajo el capó (RFCs, estructuras de paquetes, lógica matemática), el **Flujo de Interacción en Vivo** paso a paso, y el **Guión del Expositor** detallado con analogías para que se entienda el trasfondo técnico real.
 
 ---
 
+# División del Trabajo y Estructura de Exposición
+*   **INTEGRANTE 1 (Diapositivas 1 a 5)**: Fundamentos, Enfoques de Auditoría, Clasificación CVSS v3.1, Estructura ARP (RFC 826) y Explotación de ARP Spoofing (MitM).
+*   **INTEGRANTE 2 (Diapositivas 6 a 10)**: Explotación de MAC Flooding, Secuestro de STP (802.1D), VLAN Hopping (DTP & Double Tagging), DHCP Starvation / Rogue Server y Explotación en IPv6 (NDP/RA).
+*   **INTEGRANTE 3 (Diapositivas 11 a 15)**: Terminal de Kali Linux, Mitigaciones Cisco IOS (Port-Security, Snooping, DAI, BPDU Guard), Autenticación IEEE 802.1X, Cuestionario de Trivia y Conclusiones de Resiliencia (Zero-Trust).
+
+---
+
+# PARTE I: INTEGRANTE 1 (Diapositivas 1 a 5)
+
 ## DIAPOSITIVA 01: Portada e Introducción
-### "La seguridad en los cimientos de la infraestructura"
+### Presenta: Integrante 1
+#### "La seguridad en los cimientos de la infraestructura"
 
-#### 1. Sustento Teórico
-*   **Concepto clave**: La seguridad perimetral tradicional (Capa 7, Firewalls, IDS/IPS externos) es inútil si la Capa 2 (Local) es comprometida.
-*   **Fundamento**: Los protocolos básicos de red local (ARP, STP, DHCP, DTP) se crearon en las décadas de los 80 y 90 bajo un modelo de "confianza implícita" sin cifrado ni autenticación, lo que permite a un atacante con acceso físico o lógico al switch local subvertir todo el tráfico.
+##### A. Sustento Teórico Detallado
+*   **La Premisa de la Capa Física y de Enlace**: Tradicionalmente, la ciberseguridad se enfoca en las capas superiores del modelo OSI (Capa 7 - Aplicación, Capa 4 - Transporte), implementando Firewalls de Próxima Generación (NGFW), Web Application Firewalls (WAF) y sistemas de detección de intrusos (IDS/IPS). Sin embargo, toda la seguridad de software superior es vulnerable si los cimientos locales (Capas 2 y 3) no están protegidos.
+*   **Debilidad de Diseño en Redes Locales**: Protocolos como ARP (RFC 826), STP (802.1D) y DHCP (RFC 2131) se diseñaron hace décadas para entornos cerrados y controlados. No contienen mecanismos nativos de cifrado, firma digital ni autenticación. Confían implícitamente en cualquier trama Ethernet recibida por un puerto físico.
+*   **Vector de Ataque**: Un atacante interno (un empleado descontento, un visitante en la sala de juntas o un dispositivo IoT infectado) que logre conectar un equipo al switch de capa de acceso puede subvertir la topología de la red mediante la inyección de tramas maliciosas, interceptando el tráfico de la red sin pasar por los controles perimetrales de la WAN.
 
-#### 2. Flujo de Interacción en Vivo
-1.  Muestra la pantalla de inicio con la animación en el panel de simulación de tramas legítimas.
-2.  Apunta a la terminal derecha donde dice `infra_monitor.log` y muestra el estado inicial seguro.
-3.  Haz clic en el botón **`Iniciar Auditoría de Red`** para avanzar a la Diapositiva 2.
+##### B. Flujo de Interacción en el Simulador
+1.  Inicia la presentación. En el panel visual (columna derecha) se despliega una interfaz que representa la red legítima corporativa, con un flujo dinámico de tramas Ethernet circulando entre clientes y el Gateway.
+2.  Muestra la terminal inferior `infra_monitor.log` en su estado inicial (`[SYS] Monitoreo activado... Tráfico legítimo detectado`).
+3.  Haz clic en el botón **`Iniciar Auditoría de Red`** para avanzar formalmente a la Diapositiva 2.
 
-#### 3. Guión Sugerido (Qué decir)
-> "Buenas tardes. Hoy vamos a analizar la seguridad desde los cimientos lógicos de la infraestructura de red. Comúnmente, las organizaciones invierten grandes sumas en firewalls de aplicación y sistemas perimetrales. Sin embargo, si un atacante accede físicamente a un puerto Ethernet local o compromete un equipo de la oficina, los protocolos de Capa 2 y 3 del modelo OSI, diseñados bajo el principio de confianza ciega, quedan totalmente vulnerables. A través de este portal interactivo, simularemos de forma empírica estos ataques lógicos y su respectiva mitigación."
+##### C. Guión del Expositor (Qué decir en voz alta)
+> "Buenas tardes a todos. Hoy vamos a iniciar una auditoría práctica de seguridad en las capas más bajas del modelo OSI: las Capas 2 y 3. Frecuentemente, las empresas se blindan contra ataques de internet instalando firewalls avanzados. Sin embargo, existe una debilidad crítica: la confianza ciega de los protocolos locales. Si un atacante conecta una computadora en un puerto Ethernet de la oficina o vulnera un dispositivo de red, puede subvertir por completo la infraestructura interna. A través de este portal interactivo, analizaremos cómo funcionan estas amenazas de red local y cómo podemos blindar los conmutadores lógicos utilizando directivas de seguridad corporativas."
 
 ---
 
 ## DIAPOSITIVA 02: Metodologías de Evaluación
-### "Auditoría, Vulnerabilidades y Pentesting"
+### Presenta: Integrante 1
+#### "Auditoría, Vulnerabilidades y Pentesting"
 
-#### 1. Sustento Teórico
-*   **Auditoría (Cumplimiento)**: Evaluación estática y teórica de configuraciones (ej. comprobar políticas PCI-DSS en un switch Catalyst).
-*   **Evaluación de Vulnerabilidades**: Escaneo automatizado por firmas de fallos conocidos (ej. escáneres Nessus o OpenVAS) sin explotarlos físicamente.
-*   **Pentesting (Caja Negra, Gris y Blanca)**: Simulación ofensiva del comportamiento de un adversario real para explotar fallos y validar el impacto real.
+##### A. Sustento Teórico Detallado
+*   **Auditoría de Cumplimiento (Compliance)**: Proceso estático y de verificación teórica. Consiste en auditar archivos de configuración (`running-config` de switches, reglas de firewall) y políticas organizacionales contra frameworks (ej. ISO 27001, PCI-DSS, CIS Controls). Su objetivo es el cumplimiento normativo.
+*   **Evaluación de Vulnerabilidades (Vulnerability Assessment)**: Proceso pasivo y automatizado. Utiliza escáneres (ej. Nessus, OpenVAS) que detectan banners de servicios abiertos e identifican fallos conocidos mediante una base de datos de firmas de vulnerabilidades públicas (CVE - Common Vulnerabilities and Exposures). Reporta qué fallos existen pero **no los explota**.
+*   **Pruebas de Penetración (Pentesting)**: Enfoque ofensivo y dinámico. Emula las acciones de un hacker real para explotar activamente los fallos descubiertos. Se clasifica según el nivel de conocimiento previo:
+    *   *Caja Negra (Black Box)*: Cero información previa. Emula a un atacante externo.
+    *   *Caja Gris (Grey Box)*: Información limitada (ej. usuario y puerto de acceso básico). Emula a un usuario interno o un atacante con acceso perimetral comprometido.
+    *   *Caja Blanca (White Box)*: Acceso total al diseño, configs y contraseñas. Ideal para auditorías internas de seguridad profunda.
 
-#### 2. Flujo de Interacción en Vivo
-1.  **Pestaña Auditoría**: Activa las casillas para mostrar cómo se evalúa el cumplimiento en el switch (ej. desactivar Telnet) y cómo reacciona el log de auditoría.
-2.  **Pestaña Vulnerabilidades**: Haz clic en **`Lanzar Escáner Nessus`**, espera a que carguen las firmas críticas (CVE-2020-1350, Log4Shell) y señala la base de datos de severidad.
-3.  **Pestaña Pentesting**: Alterna entre **`Caja Negra`** (ataque desde el exterior sin datos) y **`Caja Gris`** (acceso local básico en puerto Fa0/5) para ver el cambio de objetivo en el diagrama.
+##### B. Flujo de Interacción en el Simulador
+1.  **En la pestaña 'Auditoría'**: Activa manualmente las casillas de verificación (ej. "Desactivar servicio Telnet", "Aislar puertos de VLAN Nativa"). Observa cómo el log del visor reacciona dinámicamente marcando como exitoso (`OK`) o emitiendo alertas de incumplimiento (`ALERTA`).
+2.  **En la pestaña 'Vulnerabilidades'**: Haz clic en el botón **`Lanzar Escáner Nessus`**. Observa la animación de escaneo y el listado dinámico de CVEs encontrados con sus severidades (SigRed, Log4Shell).
+3.  **En la pestaña 'Pentesting'**: Haz clic en el botón **`Caja Negra`** para ver en el diagrama cómo el atacante intenta golpear el Firewall de la WAN. Luego haz clic en **`Caja Gris`** para ver cómo el objetivo cambia a la red LAN interna en el puerto Fa0/5.
 
-#### 3. Guión Sugerido (Qué decir)
-> "Para auditar una red, debemos comprender tres enfoques metodológicos. En primer lugar, la Auditoría Técnica, que verifica el cumplimiento de políticas estándar como PCI-DSS. En segundo lugar, las Evaluaciones de Vulnerabilidades, donde herramientas automatizadas como Nessus escanean en busca de firmas o fallos publicados en la base de datos de vulnerabilidades del NIST. Y en tercer lugar, el Pentesting, que emula a un hacker real en diferentes modalidades. Por ejemplo, en Caja Negra atacamos la WAN perimetral sin datos previos, mientras que en Caja Gris partimos con credenciales de usuario básico desde un puerto de la sala de juntas para intentar escalar privilegios lateralmente."
+##### C. Guión del Expositor (Qué decir en voz alta)
+> "Para evaluar la resiliencia de nuestra red, debemos entender tres enfoques distintos pero complementarios. La Auditoría Técnica se enfoca en el cumplimiento de normas. Por ejemplo, al validar si el switch de acceso tiene deshabilitado el protocolo inseguro Telnet. La Evaluación de Vulnerabilidades, por otro lado, es automatizada. Si ejecutamos el escáner Nessus, este identificará puertos abiertos y asociará los servicios con vulnerabilidades conocidas y catalogadas, como el famoso exploit Log4Shell. Finalmente, el Pentesting va un paso más allá e intenta explotar los fallos. Al alternar en el simulador a Caja Gris, simulamos un escenario muy común en la auditoría interna: el atacante ya está conectado a un puerto de acceso de la oficina y su objetivo no es la WAN, sino escalar privilegios dentro de la red local."
 
 ---
 
 ## DIAPOSITIVA 03: Clasificación de Gravedad CVSS
-### "Cuantificación del Riesgo Tecnológico"
+### Presenta: Integrante 1
+#### "La métrica cuantitativa del riesgo tecnológico"
 
-#### 1. Sustento Teórico
-*   **CVSS v3.1 (Common Vulnerability Scoring System)**: Estándar de la industria para evaluar cuantitativamente la severidad de un fallo tecnológico.
-*   **Métricas críticas**:
-    *   **AV (Vector de Ataque)**: Network (Remoto) > Adjacent (Local) > Local > Physical.
-    *   **Scope (Alcance - S)**: Si es **Changed (C)**, indica que el impacto del fallo se propaga a componentes fuera de la esfera lógica del software vulnerable (ej. romper la máquina virtual y acceder al hipervisor físico). Esto incrementa drásticamente la puntuación final.
+##### A. Sustento Teórico Detallado
+*   **CVSS v3.1 (Common Vulnerability Scoring System)**: Estándar abierto y global que traduce las características técnicas de una vulnerabilidad en una puntuación numérica del 0 al 10 (Bajo, Medio, Alto, Crítico).
+*   **Métricas del Grupo Base**:
+    *   *Vector de Ataque (AV)*: Mide el nivel de proximidad requerido por el atacante. `Network` (AV:N) es el más crítico porque el exploit se ejecuta a través de internet sin restricciones de segmento. `Adjacent` (AV:A) requiere que el atacante esté en el mismo segmento de red local (Capa 2).
+    *   *Complejidad de Ataque (AC)*: Mide la dificultad técnica. `Low` (AC:L) indica que el ataque es reproducible y constante.
+    *   *Privilegios Requeridos (PR)*: Nivel de autenticación necesario. `None` (PR:N) es el peor escenario (no se requieren credenciales).
+    *   *Interacción del Usuario (UI)*: Indica si se requiere la acción de una víctima (ej. hacer clic en un link). `None` (UI:N) es el más grave.
+    *   *Scope (Alcance - S)*: La métrica más crítica. Define si una vulnerabilidad en un componente (ej. servidor web) puede comprometer la seguridad de otros componentes lógicos o físicos fuera de su entorno de control (ej. el sistema operativo host o la red interna). Si cambia (`Changed` - S:C), la puntuación se eleva drásticamente.
+    *   *Confidencialidad, Integridad y Disponibilidad (C, I, A)*: Miden el grado de impacto directo sobre los datos (alto, bajo o ninguno).
 
-#### 2. Flujo de Interacción en Vivo
-1.  Haz clic en los botones rápidos de preset a la derecha: **`SigRed`** o **`Log4Shell`** para cargar una vulnerabilidad de severidad Crítica (10.0).
-2.  Señala el vector generado (ej. `CVSS:3.1/AV:N/.../S:C`) y lee el cuadro de explicación dinámica en el simulador.
-3.  Cambia manualmente **Alcance (Scope)** a `Unchanged` y observa cómo la puntuación baja de forma dinámica a niveles más moderados.
+##### B. Flujo de Interacción en el Simulador
+1.  Por defecto, al iniciar la diapositiva, se carga el preset de la vulnerabilidad **SigRed** (CVE-2020-1350). Señala el Score de **`10.0 Crítico`** y su vector de cadena generado: `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H`.
+2.  Haz clic en los presets de **`Log4Shell`** y **`PrintNightmare`** para ver cómo varían los parámetros y la severidad final según las métricas base.
+3.  Modifica manualmente los selectores (por ejemplo, cambia el **Vector de Ataque** de `Network` a `Adjacent` o `Local`, o el **Scope** de `Changed` a `Unchanged`). Observa cómo el Score cambia dinámicamente de Crítico a Alto o Medio, y lee la explicación del análisis técnico en el cuadro inferior del simulador.
 
-#### 3. Guión Sugerido (Qué decir)
-> "Para no depender de opiniones subjetivas sobre qué tan grave es un fallo, la industria utiliza la calculadora CVSS. Al cargar una vulnerabilidad crítica como SigRed, observamos que su puntuación es un 10.0 absoluto. Esto se debe a que su vector de ataque es remoto por red, no requiere interacción del usuario y, fundamentalmente, posee un Scope cambiado. Esto significa que el atacante puede romper el servicio comprometido y extender su control al sistema operativo base o a otros segmentos de la red local corporativa."
+##### C. Guión del Expositor (Qué decir en voz alta)
+> "Para jerarquizar el impacto de una vulnerabilidad, utilizamos el estándar CVSS v3.1. Observen la calculadora interactiva. Si evaluamos la vulnerabilidad SigRed, su severidad es un 10.0 absoluto. ¿Por qué? Analizando el vector: su explotación se realiza remotamente por red sin credenciales ni interacción del usuario. Pero el factor definitivo es el Scope o Alcance. Al estar clasificado como 'Changed', indica que un exploit exitoso no solo afecta al servicio vulnerable (en este caso, el DNS de Windows), sino que permite al atacante escapar de ese entorno y tomar control total sobre el sistema operativo servidor o propagarse lateralmente en la infraestructura."
 
 ---
 
-## DIAPOSITIVA 04: Estructura del Protocolo ARP
-### "La resolución lógica-física y su falla de origen"
+## DIAPOSITIVA 04: Estructura y RFC de ARP
+### Presenta: Integrante 1
+#### "La resolución lógica-física y su falta de memoria"
 
-#### 1. Sustento Teórico
-*   **Protocolo ARP (RFC 826)**: Resuelve direcciones de Capa 3 (IP) a direcciones físicas de Capa 2 (MAC) en Ethernet.
-*   **Falla de diseño**: Es **stateless** (sin estado). Un equipo no recuerda si envió una solicitud ARP. Si recibe un ARP Reply sin haberlo pedido (Gratuitous ARP), actualiza su caché ARP local ciegamente sin realizar verificaciones adicionales.
+##### A. Sustento Teórico Detallado
+*   **Protocolo ARP (Address Resolution Protocol - RFC 826)**: Es el protocolo encargado de resolver direcciones lógicas de Capa 3 (IP) a direcciones físicas de Capa 2 (MAC) en redes de difusión (Broadcast) como Ethernet.
+*   **Breakdown de la Trama ARP (RFC 826)**:
+    *   *HTYPE (Hardware Type - 2 Bytes)*: Especifica el tipo de protocolo físico de red local. Valor: `0x0001` para Ethernet.
+    *   *PTYPE (Protocol Type - 2 Bytes)*: Define el protocolo de capa superior mapeado. Valor: `0x0800` para IPv4.
+    *   *HLEN (Hardware Address Length - 1 Byte)*: Longitud de la dirección física. Valor: `6` (direcciones MAC de 48 bits).
+    *   *PLEN (Protocol Address Length - 1 Byte)*: Longitud de la dirección lógica. Valor: `4` (direcciones IPv4 de 32 bits).
+    *   *OPER (Opcode - 2 Bytes)*: Tipo de mensaje ARP. Valor: `1` para ARP Request (difusión) y `2` para ARP Reply (unicast).
+    *   *SHA y SPA (Sender MAC/IP)*: Direcciones de origen.
+    *   *THA y TPA (Target MAC/IP)*: Direcciones de destino. En una solicitud (Request), la MAC destino THA se inicializa en `00:00:00:00:00:00` porque es precisamente el dato que se quiere descubrir.
+*   **La Vulnerabilidad Intrínseca (Stateless)**: ARP es un protocolo sin estado. Los hosts no guardan un registro o validación de si enviaron una pregunta ARP. Si un equipo recibe un paquete ARP Reply (OPER: 2) sin haberlo solicitado, asume que es una respuesta válida (Gratuitous ARP) y actualiza de inmediato su tabla caché ARP (IP -> MAC) local.
 
-#### 2. Flujo de Interacción en Vivo
-1.  Haz clic en los campos de la trama ARP en la rejilla superior (ej. **`OPER`**, **`SHA`**, **`SPA`**) para desplegar sus detalles técnicos en el cuadro de descripción.
-2.  Haz clic en el botón **`Enviar ARP Request (Broadcast)`**.
-3.  Observa cómo la esfera de la trama viaja al Switch, se multiplica en broadcast hacia los hosts B y C, el host C la descarta (por no coincidir su IP) y el host B responde con un ARP Reply Unicast directamente hacia el Host A.
+##### B. Flujo de Interacción en el Simulador
+1.  **Inspección de Bytes**: Pídele a la audiencia que observe la estructura de la trama. Haz clic en las celdas **`HTYPE`**, **`OPER`**, **`SHA`** o **`TPA`** para desplegar sus descripciones y detalles de bytes en el cuadro `#arp-field-desc`.
+2.  **Ejecutar Simulación**: Haz clic en el botón **`Enviar ARP Request (Broadcast)`**.
+3.  Sigue visualmente la esfera del paquete: sale de Host A (IP `10.10`), llega al Switch central, se copia a todos los puertos activos (Host B y C) en broadcast. El Host C la descarta (por discrepancia de IP), y el Host B procesa la solicitud enviando de vuelta un ARP Reply en unicast directo al Switch, el cual lo entrega de forma segura y directa a Host A.
 
-#### 3. Guión Sugerido (Qué decir)
-> "Ingresemos formalmente a la Capa de Enlace con el protocolo ARP. Como vemos en la rejilla de bytes basada en el RFC 826, ARP mapea direcciones lógicas IP con direcciones físicas MAC. El problema crítico de diseño es que ARP no tiene estado. Si realizamos un intercambio legítimo, como vemos en la simulación al enviar el Request, la petición se propaga por broadcast a toda la red local para preguntar quién tiene la IP objetivo, y el host correcto responde de forma directa. Sin embargo, si un atacante envía respuestas falsas no solicitadas, el receptor actualizará su memoria caché de inmediato. Esta debilidad da origen al ataque de ARP Spoofing."
+##### C. Guión del Expositor (Qué decir en voz alta)
+> "Para que dos computadoras se comuniquen en una red local, la IP no es suficiente; necesitan conocer sus direcciones físicas MAC. El RFC 826 define cómo funciona ARP. Como podemos observar al interactuar con las cabeceras de la trama, cada campo tiene un propósito específico: el Opcode u OPER define si es una solicitud o una respuesta, y los campos SHA y THA contienen las direcciones de hardware. Al ejecutar la simulación de broadcast, vemos el flujo legítimo: el Host A pregunta en broadcast '¿Quién tiene la IP del Host B?', y el Host B responde de forma directa mediante unicast. Sin embargo, ARP es un protocolo sin estado y sin autenticación. Los equipos no verifican si realmente hicieron la pregunta; simplemente guardan en su memoria cualquier respuesta que reciban, lo que abre la puerta a ataques de suplantación."
 
 ---
 
 ## DIAPOSITIVA 05: Explotación: ARP Spoofing / MitM
-### "Secuestro lógico del canal de datos"
+### Presenta: Integrante 1
+#### "El secuestro invisible del canal de comunicación"
 
-#### 1. Sustento Teórico
-*   **Man-in-the-Middle (MitM)**: El atacante (MAC `00:FF:FF`) envenena de forma constante e independiente la caché ARP de la víctima (asociando la IP del router a la MAC de Kali) y la del router (asociando la IP de la víctima a la MAC de Kali).
-*   **IP Forwarding**: Para evitar que la víctima note el ataque por la pérdida de internet (Denegación de Servicio), el atacante habilita el enrutamiento interno (`net.ipv4.ip_forward=1`) para capturar y a la vez reenviar las tramas a su destino original.
+##### A. Sustento Teórico Detallado
+*   **Envenenamiento de Caché ARP (ARP Poisoning)**: El atacante (con dirección MAC `00:FF:FF`) inyecta continuamente tramas ARP Reply falsas y no solicitadas a dos objetivos en el segmento local:
+    *   *A la Víctima (PC)*: Enviando un ARP Reply que declara: *"La IP del Gateway 192.168.1.1 está en la MAC de Kali (00:FF:FF)"*.
+    *   *Al Gateway (Router)*: Enviando un ARP Reply que declara: *"La IP de la Víctima 192.168.1.10 está en la MAC de Kali (00:FF:FF)"*.
+*   **Consecuencia lógica (Man-in-the-Middle - MitM)**: Ambas víctimas actualizan sus tablas ARP locales. A partir de ese momento, cualquier paquete IP enviado entre la víctima y el exterior llega físicamente al puerto del atacante.
+*   **El Rol del Reenvío de IP (IP Forwarding)**: Por defecto, un sistema operativo que recibe una trama IP que no tiene su dirección de destino la descarta. Para evitar que las víctimas pierdan conexión y descubran el ataque (DoS), el atacante habilita el reenvío de IP en su kernel ejecutando:
+    `sysctl -w net.ipv4.ip_forward=1`
+    Esto permite a la portátil de Kali interceptar las tramas en texto plano, registrar las contraseñas y, acto seguido, redirigir la trama al router legítimo de forma transparente.
 
-#### 2. Flujo de Interacción en Vivo
-1.  Señala que inicialmente las cachés ARP de la Víctima y el Gateway muestran las direcciones MAC reales (en verde).
-2.  Haz clic en **`Lanzar arpspoof`**. Observa cómo las cachés ARP de ambos equipos cambian inmediatamente a la MAC de Kali en rojo (`00:FF:FF`).
-3.  Haz clic en **`Enviar Web HTTP`**. Observa cómo en la terminal inferior se roban las credenciales capturadas (`usuario=admin & pass=ClaveSegura123`).
-4.  Desactiva la casilla **`IP Forwarding`** y vuelve a enviar tráfico HTTP; observa en los logs cómo se genera una Denegación de Servicio (DoS).
-5.  Presiona **`Reiniciar`** para restaurar la seguridad de la red.
+##### B. Flujo de Interacción en el Simulador
+1.  Muestra los estados iniciales de las tablas ARP de la Víctima y el Gateway. Ambos muestran que sus cachés apuntan a las MACs reales (en verde).
+2.  Haz clic en el botón **`Lanzar arpspoof`**. Observa cómo los registros de caché ARP de ambos hosts camban a la dirección MAC de Kali (`00:FF:FF`) resaltada en rojo parpadeante.
+3.  Haz clic en **`Enviar Web HTTP`**. Señala en la terminal de logs cómo el atacante captura la petición HTTP POST y extrae las credenciales del usuario en texto plano (`usuario=admin & pass=ClaveSegura123`).
+4.  Desactiva la casilla **`IP Forwarding`** y vuelve a enviar tráfico HTTP; observa en los logs cómo el paquete se pierde y la víctima se queda sin internet, demostrando un ataque de Denegación de Servicio (DoS).
+5.  Haz clic en el botón **`Reiniciar`** para detener el ataque y restaurar las cachés ARP a su estado seguro legítimo.
 
-#### 3. Guión Sugerido (Qué decir)
-> "Aquí vemos el ataque de ARP Spoofing en vivo. Al presionar 'Lanzar arpspoof', el atacante suplanta bidireccionalmente las identidades lógicas. El PC de la víctima ahora cree que la MAC de Kali es el Gateway, y el Gateway cree que la MAC de Kali es la víctima. Si la víctima intenta acceder a un servicio HTTP sin cifrar, el tráfico viaja al host de Kali Linux. Al tener el 'IP Forwarding' activo, interceptamos las credenciales de administración en texto plano y redirigimos las tramas para no alertar a la víctima. Si apagamos esta opción, cortamos la comunicación por completo provocando un ataque de denegación de servicio."
+##### C. Guión del Expositor (Qué decir en voz alta)
+> "Vamos a ver el ataque de ARP Spoofing. En el panel de simulación, las cachés ARP de la víctima y del Gateway son inicialmente correctas. Pero si hacemos clic en 'Lanzar arpspoof', el atacante empieza a inyectar tramas de respuesta falsas de forma constante. Miren las cachés: ahora ambos creen que la dirección del otro es la MAC de Kali Linux. Al presionar 'Enviar Web HTTP', la víctima inicia una sesión web. Como el tráfico pasa obligatoriamente por Kali, nuestra herramienta captura las credenciales del administrador en texto plano. Lo interesante es el IP Forwarding. Si lo apagamos, el tráfico de la víctima se cae por completo, convirtiéndose en un ataque de denegación de servicio. Al activar el reenvío, el ataque es 100% invisible para el usuario."
 
 ---
 
+# PARTE II: INTEGRANTE 2 (Diapositivas 6 a 10)
+
 ## DIAPOSITIVA 06: Explotación: MAC Flooding
-### "Desbordando la memoria CAM del switch Catalyst"
+### Presenta: Integrante 2
+#### "Desbordando la memoria CAM del switch Catalyst"
 
-#### 1. Sustento Teórico
-*   **Tabla CAM (Content Addressable Memory)**: Memoria física finita del switch que asocia direcciones MAC a puertos físicos para reenvío unicast inteligente.
-*   **Fail-Open**: Cuando la tabla CAM se satura de tramas con MACs falsas aleatorias (usando herramientas como `macof`), el switch, por diseño de contingencia de hardware, empieza a actuar como un Hub primitivo, inundando todas las tramas unicast entrantes por todos sus puertos lógicos activos.
-*   **TCAM (Ternary CAM)**: Memoria paralela que asocia comodines (0, 1 o "X") y se utiliza para procesar ACLs y políticas de calidad de servicio (QoS) en silicio.
+##### A. Sustento Teórico Detallado
+*   **Tabla CAM (Content Addressable Memory)**: Memoria física de alta velocidad y acceso directo en los switches. Mapea direcciones MAC de origen a puertos físicos del switch (ej. MAC `00:11:11` está en puerto `Fa0/1`) para permitir reenvío unicast inteligente a nivel de hardware.
+*   **Ataque de Inundación MAC (MAC Flooding)**: El atacante utiliza una herramienta de inyección de paquetes (como `macof`) para enviar al switch miles de tramas Ethernet falsas por segundo, cada una con una dirección MAC de origen generada aleatoriamente.
+*   **Mecanismo de Falla (Fail-Open)**: La memoria de la tabla CAM del switch Catalyst es finita (frecuentemente limitada a 1000, 8000 o 16000 entradas según el modelo). Al inundarla, la memoria CAM se satura al 100%, expulsando las entradas legítimas de la red. Por diseño de contingencia y para no interrumpir la conectividad en la empresa, el switch entra en modo de falla abierta (**Fail-Open**): comienza a actuar como un HUB primitivo. Esto significa que **inunda todas las tramas unicast entrantes por todos sus puertos físicos activos** de la misma VLAN.
+*   **TCAM (Ternary Content Addressable Memory)**: A diferencia de la CAM binaria (coincidencia exacta 0 y 1), la TCAM admite un estado comodín ("X" o Don't Care). Se utiliza en switches multicapa para aplicar ACLs, enrutamiento a velocidad de cable y reglas de calidad de servicio (QoS) en paralelo sin ralentizar la conmutación de tramas.
 
-#### 2. Flujo de Interacción en Vivo
-1.  Muestra la tabla CAM original en la pantalla (solo tiene 3 entradas reales).
-2.  Desplaza el slider **`Ataque macof`** hacia la derecha. Observa cómo se inundan miles de MACs falsas por segundo, saturando la tabla CAM.
-3.  Observa que la terminal y el switch cambian a estado **`CAM SATURADA (Fail-Open)`** y las luces de los puertos parpadean en amarillo/rojo.
-4.  Haz clic en **`Enviar Datos Privados (A -> B)`**. Señala en la terminal cómo el atacante en Fa0/24 recibe una copia exacta del tráfico unicast debido al comportamiento Hub del Switch.
-5.  Haz clic en **`Reiniciar Switch`** para restablecer la tabla CAM a su estado limpio normal.
+##### B. Flujo de Interacción en el Simulador
+1.  Muestra la tabla CAM a la derecha (inicialmente estable con 3 entradas reales).
+2.  Mueve el control deslizante **`Ataque macof`** hacia la derecha. Observa cómo la tabla CAM se llena rápidamente de MACs falsas (`Fake`) de forma giratoria.
+3.  Señala el cambio de estado del Switch Catalyst: cambia a **`CAM SATURADA (Fail-Open)`** en rojo parpadeante, y las luces de los puertos del switch cambian de color gris a amarillo y rojo parpadeante.
+4.  Haz clic en el botón **`Enviar Datos Privados (A -> B)`**. Observa el log del terminal: el paquete unicast legítimo, en lugar de estar aislado, es inundado por el switch y copiado al puerto `Fa0/24` del atacante, capturando la información.
+5.  Haz clic en **`Reiniciar Switch`** para detener el ataque, vaciar la tabla CAM y apagar las alertas de los puertos Catalyst.
 
-#### 3. Guión Sugerido (Qué decir)
-> "Los switches de capa de acceso toman decisiones inteligentes de enrutamiento físico mediante su tabla CAM. Pero esta memoria de silicio es finita. Si deslizamos el slider del ataque 'macof', inundamos el switch Catalyst con tramas de origen aleatorio. Al saturarse el 100% de la capacidad de la tabla CAM, el switch entra en estado de contingencia 'Fail-Open', comportándose como un HUB. Si el Host A intenta enviar información confidencial al Host B, el conmutador inunda la trama por todos los puertos físicos. Como resultado, la portátil del atacante en Fa0/24 captura cómodamente una copia íntegra del tráfico unicast."
+##### C. Guión del Expositor (Qué decir en voz alta)
+> "Iniciamos la segunda parte de la auditoría. En la diapositiva 6 analizaremos el desbordamiento de la tabla CAM. El switch utiliza esta memoria para mapear qué MAC está en qué puerto físico. Sin embargo, si activamos el ataque 'macof', inundamos el switch con miles de MACs aleatorias. Como la tabla CAM tiene capacidad física limitada, se satura de inmediato. En este punto, por diseño de hardware, el switch Catalyst entra en modo de contingencia 'Fail-Open', comportándose como un HUB. Si el Host A envía datos privados al Host B, el switch se ve obligado a clonar la trama y enviarla por todos los puertos lógicos. De esta forma, nuestra portátil de auditoría en Fa0/24 recibe la transmisión confidencial sin necesidad de envenenar la red."
 
 ---
 
 ## DIAPOSITIVA 07: Explotación: Secuestro de STP
-### "Buscando el Root Bridge de menor jerarquía"
+### Presenta: Integrante 2
+#### "Root Bridge Hijacking e inyección de BPDU de control"
 
-#### 1. Sustento Teórico
-*   **Protocolo STP (IEEE 802.1D)**: Previene bucles físicos en topologías con enlaces redundantes desactivando lógicamente las interfaces sobrantes.
-*   **Root Bridge (Puente Raíz)**: Switch central de la topología lógica, elegido por poseer el menor **Bridge ID** (Prioridad + MAC). La prioridad por defecto es `32768`.
-*   **Ataque**: El atacante inyecta BPDU maliciosas anunciando una prioridad superior de `0` y una MAC baja, forzando a los demás switches a recalcular la topología lógica de la red.
+##### A. Sustento Teórico Detallado
+*   **Protocolo STP (Spanning Tree Protocol - IEEE 802.1D)**: Protocolo activo de Capa 2 diseñado para evitar bucles de broadcast en topologías de red que contienen enlaces redundantes físicos. Apaga lógicamente los puertos redundantes (los coloca en estado *Blocking*) para crear una topología de árbol lógica libre de bucles.
+*   **Elección del Root Bridge (Puente Raíz)**: Todos los switches de la red intercambian tramas de control llamadas **BPDU (Bridge Protocol Data Units)** cada 2 segundos. El switch con el menor **Bridge ID** (compuesto por: Prioridad de 16 bits + MAC del equipo de 48 bits) es elegido como la raíz del árbol lógico. La prioridad por defecto de fábrica es `32768`.
+*   **Secuestro de STP (Root Bridge Hijacking)**: El atacante conecta su portátil al switch y comienza a inyectar tramas BPDU modificadas de forma continua, declarando una prioridad artificial de **`0`** (la menor posible) y una dirección MAC baja. Los switches de la red reciben estas BPDU superiores y, de acuerdo con el algoritmo 802.1D, asumen que hay un nuevo switch central en la infraestructura.
+*   **Impacto en la Red**: Los conmutadores recalculan toda la topología de red. Los puertos bloqueados se activan y los enlaces que conectan hacia el atacante se declaran puertos raíz principales. Todo el tráfico que viaja entre los switches de la empresa fluye ahora a través del host del atacante, permitiendo interceptación masiva de tramas.
 
-#### 2. Flujo de Interacción en Vivo
-1.  Señala la topología en pantalla: SW-A es el Root Bridge legítimo y el enlace inferior entre SW-B y SW-C está bloqueado (cables punteados en rojo).
-2.  Ingresa la prioridad `0` en la casilla y haz clic en **`Inyectar BPDU`**.
-3.  Observa cómo los enlaces parpadean en amarillo durante el recálculo y finalmente se reestructuran: el atacante (SW-C) pasa a ser el Root Bridge, y el puerto de SW-A se bloquea físicamente.
-4.  Para demostrar la re-convergencia: introduce una prioridad mayor o igual a `32768` en el input y presiona **`Inyectar BPDU`** de nuevo (o haz clic en el botón **`Reiniciar`**). Observa cómo la topología realiza una reconvergencia en vivo y devuelve el rol de Root Bridge legítimo a SW-A.
+##### B. Flujo de Interacción en el Simulador
+1.  Señala la topología física en la pantalla: SW-A es el Root Bridge legítimo (Prioridad 32768) en color azul. El enlace redundante entre SW-B y SW-C está bloqueado (línea punteada roja) para prevenir bucles de broadcast.
+2.  Ingresa el valor de prioridad **`0`** en la casilla de prioridad del BPDU del atacante.
+3.  Haz clic en el botón **`Inyectar BPDU`**.
+4.  Observa cómo los enlaces se ponen de color amarillo indicando la fase de convergencia de Spanning Tree. Tras 2 segundos, la topología cambia: SW-C (del atacante) se convierte en el nuevo **Root Bridge (0)** con borde azul, el enlace anteriormente bloqueado se abre, y el puerto de SW-A se bloquea.
+5.  **Demostración de Recuperación**: Cambia el valor de la prioridad de nuevo a **`32768`** en el input y presiona **`Inyectar BPDU`** (o haz clic en el botón **`Reiniciar`**). Observa cómo la red vuelve a entrar en convergencia y restablece de forma dinámica y automática a SW-A como el Root Bridge legítimo.
 
-#### 3. Guión Sugerido (Qué decir)
-> "El protocolo Spanning Tree bloquea lógicamente enlaces redundantes para evitar bucles de tormenta de broadcast. El switch con el menor ID, habitualmente con la prioridad default 32768, es elegido como Root Bridge. Si inyectamos una BPDU falsificada con prioridad 0, los switches creen que ha aparecido un switch central más prioritario en la red. Observen cómo cambia la estructura de cables: el puerto que antes estaba bloqueado se abre, y el tráfico inter-switch se redirige hacia el host del atacante, dándole el control absoluto de la topología lógica de la organización. Si cambiamos la prioridad nuevamente a un valor alto o reiniciamos el módulo, los switches vuelven a negociar y devuelven el rol al equipo real SW-A."
+##### C. Guión del Expositor (Qué decir en voz alta)
+> "El protocolo Spanning Tree evita tormentas de broadcast bloqueando enlaces redundantes. Para ello, elige un switch central o Root Bridge basado en la prioridad más baja. Miren la topología: inicialmente, el enlace inferior está bloqueado por seguridad. Pero si inyectamos una BPDU falsificada con prioridad 0, engañamos al resto de los switches. Al presionar 'Inyectar BPDU', la red entra en convergencia y se reconfigura: el host del atacante es declarado el nuevo Root Bridge central de la red. El enlace bloqueado se abre y el tráfico de interconexión se desvía a través de nuestra máquina. Lo interesante es que este ataque es dinámico: si cambiamos el valor a la prioridad original o reiniciamos el simulador, los switches detectan la pérdida del Root Bridge falso, recalculan el árbol y devuelven el control de la red al switch legítimo SW-A."
 
 ---
 
 ## DIAPOSITIVA 08: Explotación: VLAN Hopping
-### "Violando los perímetros lógicos de segmentación"
+### Presenta: Integrante 2
+#### "La evasión de la segmentación física de puertos"
 
-#### 1. Sustento Teórico
-*   **VLAN Hopping**: Permite evadir las fronteras de red configuradas en los switches locales para acceder a otras VLANs sin pasar por un router (donde habría firewalls y ACLs).
-*   **Switch Spoofing**: El atacante inyecta paquetes **DTP (Dynamic Trunking Protocol)** de tipo *Dynamic Desirable* simulando ser un switch. Si el puerto del switch está en modo por defecto (dinámico), negocia un enlace troncal (trunk), obteniendo acceso a todas las VLANs de la organización.
-*   **Double Tagging**: El atacante aprovecha que su puerto está en la **VLAN Nativa** del enlace troncal. Envía un paquete con doble etiqueta (VLAN 10 nativa externa y VLAN 20 víctima interna). El primer switch retira la etiqueta externa de la VLAN Nativa; el segundo switch recibe la trama, lee la etiqueta interna de la VLAN 20 y le entrega la trama a la víctima.
+##### A. Sustento Teórico Detallado
+*   **Segmentación por VLAN**: Permite agrupar hosts lógicamente a nivel de puerto del switch para aislar el broadcast y el tráfico directo (ej. separar VLAN 10 de Contabilidad de la VLAN 20 de Finanzas). Para comunicarse entre VLANs, se requiere obligatoriamente pasar por un Router (Capa 3) donde existan listas de control de acceso (ACLs) o firewalls.
+*   **VLAN Hopping (Salto de VLAN)**: Técnicas de evasión de seguridad para enviar paquetes directamente a otra VLAN sin pasar por el enrutador central.
+*   **Método 1: Switch Spoofing**:
+    *   *Funcionamiento*: Los puertos del switch suelen tener activado el protocolo **DTP (Dynamic Trunking Protocol)** para autonegociar enlaces troncales. Si un puerto está en modo *Dynamic Auto* o *Dynamic Desirable*, el atacante envía tramas DTP maliciosas fingiendo ser otro switch Catalyst.
+    *   *Impacto*: El switch negocia un enlace troncal (Trunk) con el atacante. Al convertirse el puerto en Trunk, el atacante tiene acceso físico para escuchar y etiquetar tramas de cualquier VLAN configurada en la red local.
+*   **Método 2: Double Tagging (Doble Etiquetado)**:
+    *   *Funcionamiento*: El estándar IEEE 802.1Q añade etiquetas de 4 bytes a las tramas Ethernet para identificar su VLAN. Para optimizar el rendimiento, los switches remueven la etiqueta de la **VLAN Nativa** (usualmente VLAN 1 o 10 en enlaces troncales) y envían la trama limpia.
+    *   *Mecánica del Ataque*: El atacante (conectado en la VLAN Nativa 10) envía una trama con dos etiquetas 802.1Q: una externa con la etiqueta de la VLAN Nativa (`10`) y una interna con la VLAN de la víctima (`20`). Al llegar al switch 1, este remueve la etiqueta externa (VLAN Nativa) y envía la trama por el troncal. Al llegar al switch 2, este recibe la trama con la etiqueta interna `20`, asume que procede de esa VLAN y la entrega directo al servidor víctima.
 
-#### 2. Flujo de Interacción en Vivo
-1.  **Pestaña Switch Spoofing**: Haz clic en **`Forzar Negociación DTP`**. Observa la línea de conexión cambiar a azul brillante y cómo el puerto del switch cambia su rol a `TRUNK ACTIVO`.
+##### B. Flujo de Interacción en el Simulador
+1.  **Pestaña Switch Spoofing**: Señala que el puerto Fa0/24 está en modo acceso básico. Haz clic en **`Forzar Negociación DTP`**. Observa la línea de cable del atacante encenderse en azul y cambiar a `TRUNK ACTIVO` en los logs.
 2.  **Pestaña Double Tagging**: Haz clic en **`Lanzar Double Tagging`**.
-3.  Sigue visualmente la trama interactiva: inicia con etiquetas `10,20`, viaja por el cable, el Switch 1 remueve la etiqueta externa `10` (por ser nativa), el paquete cruza el enlace troncal solo con la etiqueta `20` y llega directo al Servidor de Finanzas en la VLAN 20.
+3.  Sigue la animación del paquete: sale del atacante con doble etiqueta `Tag:10,20`, llega a SW-1 el cual remueve la etiqueta nativa `10`, el paquete viaja por el troncal únicamente con el `Tag:20` y llega directo al servidor víctima en la VLAN 20.
 
-#### 3. Guión Sugerido (Qué decir)
-> "Las VLANs nos permiten aislar departamentos sensibles. Sin embargo, un atacante puede saltarse estas barreras lógicas. Con el método Switch Spoofing, inyectamos tramas DTP para simular que somos un switch Catalyst. Si el puerto del switch está en modo dinámico por defecto, este negociará un puerto troncal en el canal, dándonos acceso directo a todos los segmentos. Por otra parte, con Double Tagging inyectamos una doble etiqueta de red. El primer switch remueve la cabecera nativa y el paquete salta al segundo switch que lo entrega directo a la VLAN restringida sin haber pasado por las reglas del firewall del router."
+##### C. Guión del Expositor (Qué decir en voz alta)
+> "Las VLANs aíslan el tráfico local para evitar accesos no autorizados. Sin embargo, un atacante puede saltarse estas barreras. Con el método Switch Spoofing, inyectamos paquetes DTP para engañar al puerto del switch Catalyst. Si este puerto está en modo de autonegociación, convertirá nuestra conexión en un enlace Trunk o troncal, dándonos acceso a todas las VLANs. Por otro lado, en Double Tagging aprovechamos la VLAN Nativa. Al enviar un paquete con dos etiquetas (VLAN 10 nativa y VLAN 20 víctima), el primer switch retira la etiqueta externa nativa y el paquete viaja por el enlace troncal con la etiqueta interna 20. El switch receptor recibe la trama, lee la etiqueta interna y la entrega directamente al servidor objetivo sin haber pasado por el firewall de la organización."
 
 ---
 
 ## DIAPOSITIVA 09: Explotación: DHCP Starvation y Rogue Server
-### "Agotamiento e inyección de configuraciones maliciosas"
+### Presenta: Integrante 2
+#### "Agotamiento e inyección de configuraciones de red maliciosas"
 
-#### 1. Sustento Teórico
-*   **Protocolo DHCP**: Utiliza las transacciones **DORA** (Discover, Offer, Request, Ack) sobre UDP 67/68 en texto plano.
-*   **DHCP Starvation (Agotamiento)**: El atacante realiza solicitudes masivas de DHCP Discover falsificando la dirección MAC de origen. Esto agota el pool de IPs disponibles del servidor real.
-*   **Rogue DHCP Server**: Una vez que el servidor legítimo no tiene IPs, el atacante despliega un servidor DHCP falso (Rogue). Cuando nuevos clientes piden red, el Rogue Server les asigna su propia IP de Kali como Gateway y DNS para desviar el tráfico de internet hacia su equipo.
+##### A. Sustento Teórico Detallado
+*   **El Protocolo DHCP (RFC 2131)**: Protocolo que asigna dinámicamente direcciones IP, máscaras de subred, servidores DNS y la puerta de enlace predeterminada (Gateway) a los dispositivos clientes mediante un intercambio broadcast de 4 pasos sin cifrar ni autenticar: **DORA** (DHCP Discover, DHCP Offer, DHCP Request, DHCP Ack).
+*   **Fase 1: DHCP Starvation (Agotamiento)**:
+    *   *Vector de ataque*: El atacante inyecta miles de peticiones DHCP Discover en broadcast en la red local. En cada petición, modifica el campo `chaddr` (Client Hardware Address) del mensaje DHCP con una dirección MAC de origen falsa diferente.
+    *   *Efecto*: El servidor DHCP real cree que se trata de miles de computadoras nuevas pidiendo IP y reserva una dirección única de su pool para cada solicitud. En pocos segundos, el pool de direcciones del servidor legítimo se agota a 0.
+*   **Fase 2: Rogue DHCP Server (Servidor Falso)**:
+    *   *Vector de ataque*: Con el servidor legítimo agotado, el atacante activa un servidor DHCP falso (Rogue) en su equipo Kali Linux.
+    *   *El secuestro*: Cuando una nueva computadora legítima se conecta a la red y envía un DHCP Discover en broadcast, el único que puede responder es el servidor Rogue de Kali.
+    *   *Impacto*: El atacante le asigna al cliente una dirección IP libre, pero configura la IP de Kali Linux como el **Gateway predeterminado** (Puerta de enlace) y servidor DNS. El cliente tiene conectividad de red normal, pero todas sus peticiones web hacia internet son enviadas físicamente al atacante, facilitando ataques de spoofing y phishing.
 
-#### 2. Flujo de Interacción en Vivo
-1.  Muestra el estado inicial donde el servidor real tiene 5 IPs libres.
-2.  Haz clic en **`Agotar Pool Real`**. Observa el medidor de IPs disminuir rápidamente hasta llegar a 0 y cambiar a estado de advertencia en rojo.
-3.  Haz clic en **`Habilitar Rogue DHCP`**. El contenedor de Kali cambia a estado de escucha activo.
-4.  Haz clic en **`Pedir IP (Discover)`** en el cliente. Observa cómo la IP y el Gateway asignados corresponden al servidor Rogue (`10.10.0.99` de Kali) en rojo.
-5.  Haz clic en **`Reiniciar`** para restaurar los pools reales de direcciones de red.
+##### B. Flujo de Interacción en el Simulador
+1.  Señala el panel: el Servidor DHCP Real tiene inicialmente 5 IPs libres en su pool.
+2.  Haz clic en el botón **`Agotar Pool Real`**. Observa cómo el contador de IPs libres baja a 0, y el cuadro del pool cambia a color rojo parpadeante indicando `Agotado`.
+3.  Haz clic en **`Habilitar Rogue DHCP`**. Observa el contenedor del atacante encenderse en rojo y cambiar a estado de escucha activo.
+4.  Haz clic en **`Pedir IP (Discover)`** en la tarjeta del nuevo cliente.
+5.  Observa cómo la tarjeta del cliente se actualiza y muestra en rojo la IP asignada y el Gateway de Kali (`10.10.0.99 (Rogue)`).
+6.  Haz clic en el botón **`Reiniciar`** para detener el ataque y restaurar el pool del servidor real.
 
-#### 3. Guión Sugerido (Qué decir)
-> "En esta simulación comprometemos el direccionamiento automático DHCP. Al presionar 'Agotar Pool Real', inyectamos miles de paquetes Discover falsificados en segundos. Cada petición reserva una dirección IP en el servidor legítimo hasta agotar su pool disponible. Posteriormente, activamos el 'Rogue DHCP' en Kali. Cuando un nuevo cliente en la oficina solicita una IP por difusión, el servidor real no puede responder. Nuestro servidor Rogue responde primero asignando parámetros de red maliciosos, declarando a Kali como la puerta de enlace predeterminada. Todo el tráfico del cliente hacia el exterior pasará ahora por el equipo del atacante."
+##### C. Guión del Expositor (Qué decir en voz alta)
+> "DHCP automatiza la configuración de red mediante el intercambio broadcast 'DORA'. Si ejecutamos la primera fase del ataque, 'DHCP Starvation', inundamos la red con peticiones falsas de IP usando MACs aleatorias. El servidor legítimo reserva todas sus direcciones hasta quedarse en 0. Acto seguido, habilitamos el 'Rogue DHCP' en nuestra laptop de Kali. Cuando un nuevo usuario se conecta a la oficina y pide red, el servidor legítimo no puede responder por falta de IPs libres. El servidor falso de Kali responde primero y le asigna una IP válida, pero le inyecta la IP de Kali como su Gateway y DNS predeterminados. El usuario navegará normalmente, pero todo su tráfico de internet pasará físicamente por nuestro analizador de tramas."
 
 ---
 
 ## DIAPOSITIVA 10: Explotación en IPv6: NDP & RA
-### "Neighbor Discovery y anuncios de enrutador falsificados"
+### Presenta: Integrante 2
+#### "El Neighbor Discovery y la autoconfiguración insegura SLAAC"
 
-#### 1. Sustento Teórico
-*   **NDP (Neighbor Discovery Protocol - RFC 4861)**: Reemplaza las funciones de ARP e IGMP en IPv6 utilizando mensajes ICMPv6.
-    *   **RS (Tipo 133)**: Router Solicitation.
-    *   **RA (Tipo 134)**: Router Advertisement.
-    *   **NS (Tipo 135)**: Neighbor Solicitation.
-    *   **NA (Tipo 136)**: Neighbor Advertisement.
-*   **NDP Spoofing**: Equivalente a ARP Spoofing; inyecta mensajes NA (Tipo 136) para asociar la IP link-local del router a la MAC de Kali.
-*   **RA Hijacking**: El atacante inunda mensajes RA (Tipo 134) de prioridad "Alta". Los hosts, usando **SLAAC (Stateless Address Autoconfiguration)**, autoconfiguran una IP global secundaria y declaran al atacante como su gateway predeterminado de IPv6.
+##### A. Sustento Teórico Detallado
+*   **IPv6 y el protocolo NDP (RFC 4861)**: IPv6 no utiliza el protocolo ARP. En su lugar, utiliza el protocolo NDP (Neighbor Discovery Protocol) basado en mensajes ICMPv6 para realizar la resolución de direcciones locales, descubrimiento de enrutadores y prevención de direcciones duplicadas.
+*   **Mensajes Clave de NDP**:
+    *   *Router Advertisement (RA - ICMPv6 Tipo 134)*: Mensaje enviado periódicamente por los routers para anunciar prefijos de red e información de enrutamiento.
+    *   *Neighbor Advertisement (NA - ICMPv6 Tipo 136)*: Mensaje de respuesta que asocia una IP IPv6 local con una dirección MAC (reemplazo de ARP Reply).
+*   **NDP Spoofing (Envenenamiento de Vecino)**: El atacante envía tramas falsificadas de Neighbor Advertisement (Tipo 136) asociando la dirección link-local del router legítimo (`fe80::1`) a la dirección MAC de Kali. El caché de vecinos del cliente se actualiza de forma ciega, idéntico al ARP Spoofing.
+*   **Rogue Router Advertisement (RA Hijacking)**:
+    *   *El mecanismo*: En IPv6, los clientes usan el mecanismo **SLAAC (Stateless Address Autoconfiguration)**. Al conectarse, reciben un paquete RA del router y configuran automáticamente su dirección IPv6 basándose en el prefijo anunciado.
+    *   *El ataque*: El atacante inunda la red con mensajes RA falsificados (Tipo 134) que anuncian un prefijo malicioso y una prioridad de enrutador "Alta". El host cliente toma el anuncio falso, autoconfigura una dirección IP secundaria y establece a la IP del atacante (`fe80::99`) como su Gateway IPv6 primario.
 
-#### 2. Flujo de Interacción en Vivo
-1.  Señala el estado inicial del Caché de vecinos (`fe80::1 -> 00:22:22` legítimo) y el Gateway del host.
-2.  Haz clic en **`NDP Spoofing (136)`**. Observa cómo la caché de vecinos del cliente cambia al Gateway falso de Kali en color rojo parpadeante.
-3.  Haz clic en **`Rogue RA (134)`**. Observa cómo el Gateway asignado por SLAAC se actualiza a la IP link-local del atacante (`fe80::99`).
-4.  Haz clic en **`Reiniciar`** para borrar la caché y restaurar la topología IPv6.
+##### B. Flujo de Interacción en el Simulador
+1.  Muestra el estado original del Caché de Vecinos del cliente (`fe80::1 -> 00:22:22` real) y el Gateway del host (`fe80::1`).
+2.  Haz clic en el botón **`NDP Spoofing (136)`**. Observa el caché de vecinos del cliente cambiar a la MAC de Kali en rojo parpadeante.
+3.  Haz clic en el botón **`Rogue RA (134)`**. Observa cómo la caja del Gateway del host cambia a `fe80::99 (Rogue RA)` resaltado en rojo y parpadeando.
+4.  Haz clic en el botón **`Reiniciar`** para limpiar la caché de vecinos del cliente y restaurar la puerta de enlace legítima IPv6.
 
-#### 3. Guión Sugerido (Qué decir)
-> "Muchas empresas creen que apagar IPv6 es suficiente, pero si está activo y desprotegido, NDP es vulnerable. En IPv6 no existe ARP; en su lugar, se utiliza NDP basado en ICMPv6. Al hacer clic en 'NDP Spoofing', inyectamos anuncios de vecino falsificados de tipo 136, logrando envenenar la tabla local del cliente. Y con 'Rogue RA', enviamos anuncios de enrutador Tipo 134 con prioridad máxima. Los equipos cliente, mediante la autoconfiguración SLAAC, toman este anuncio falso de inmediato y asignan su Gateway IPv6 a la dirección de Kali Linux, logrando secuestrar la conectividad de última generación."
+##### C. Guión del Expositor (Qué decir en voz alta)
+> "Mucha gente asume que migrar a IPv6 resuelve la seguridad de Capa 2, pero esto es un error. En IPv6 no hay ARP, pero tenemos el protocolo NDP. Al presionar el botón 'NDP Spoofing', enviamos respuestas Neighbor Advertisement falsas, envenenando el caché de vecinos de la víctima. Al hacer clic en 'Rogue RA', realizamos un secuestro de anuncios de enrutador. En IPv6, los equipos configuran su red mediante SLAAC leyendo anuncios del router. Al inyectar un RA falso con prioridad alta, obligamos al cliente a configurar su Gateway a la dirección link-local de Kali Linux. Como ven, los mismos vectores de ataque de IPv4 persisten en IPv6 de forma equivalente."
 
 ---
 
+# PARTE III: INTEGRANTE 3 (Diapositivas 11 a 15)
+
 ## DIAPOSITIVA 11: Laboratorio Ofensivo en Kali Linux
-### "Ejecución práctica de comandos y captura de tramas"
+### Presenta: Integrante 3
+#### "Comandos reales del arsenal ofensivo local"
 
-#### 1. Sustento Teórico
-*   **Arsenal de herramientas**:
-    *   `arp-scan`: Envía solicitudes ARP en broadcast para mapear rápidamente IPs y MACs de la red.
-    *   `sysctl`: Utilizado en la administración de redes para habilitar el reenvío IP a nivel de kernel de Linux.
-    *   `arpspoof`: Herramienta de inyección de tramas ARP para envenenamiento de caché.
-    *   `tshark`: Versión de terminal de Wireshark para capturar e inspeccionar tramas de red aplicando filtros personalizados (como capturar solo tráfico HTTP POST).
+##### A. Sustento Teórico Detallado
+*   **La Suite Ofensiva de Red**:
+    *   `arp-scan`: Herramienta de línea de comandos que envía paquetes ARP Request de difusión a un rango local y recopila las respuestas ARP Reply para construir una tabla rápida de direcciones IP y sus correspondientes MACs físicas.
+    *   `sysctl`: Utilizado en la administración de redes para modificar parámetros del kernel de Linux en caliente. Habilitar `net.ipv4.ip_forward=1` es el paso crítico para el enrutamiento de red local de Kali.
+    *   `arpspoof` (parte de la suite `dsniff`): Modulo de inyección que automatiza el envío periódico de tramas ARP Reply corruptas hacia los objetivos especificados para sostener el envenenamiento en la red.
+    *   `tshark`: Versión de terminal de la suite Wireshark. Utiliza la librería de captura de paquetes `libpcap` para interceptar tramas en la interfaz física. Permite aplicar expresiones de filtro de visualización en lenguaje Berkeley Packet Filter (BPF) para aislar datos sensibles en el aire.
 
-#### 2. Flujo de Interacción en Vivo
-1.  Haz clic en el botón de comandos **`1. sudo arp-scan`**. Observa el efecto de escritura en el prompt de la terminal y su correspondiente salida del mapeo de IPs locales.
-2.  Haz clic secuencialmente en **`2. sudo sysctl`** (habilita IP forwarding), **`3. arpspoof`** (lanza la inyección de tramas) y **`4. tshark`** (inicia la captura de credenciales).
-3.  Observa cómo en la pantalla de la terminal se despliega paso a paso el resultado interactivo de la shell de Kali Linux.
+##### B. Flujo de Interacción en el Simulador
+1.  Muestra la consola de Kali Linux vacía.
+2.  Haz clic en el botón **`1. sudo arp-scan`**. Observa la animación de escritura en la consola y la salida que despliega las IPs y MACs del Gateway y del PC víctima.
+3.  Haz clic en **`2. sudo sysctl`** para ver el comando que habilita el reenvío IP en el kernel de Kali Linux.
+4.  Haz clic en **`3. arpspoof`** para inyectar el comando de envenenamiento bidireccional en la consola.
+5.  Haz clic en **`4. tshark`**. Observa la salida que simula la interceptación de una petición HTTP POST en el puerto 80 y extrae los campos de contraseña en texto plano en la shell negra.
 
-#### 3. Guión Sugerido (Qué decir)
-> "En esta sección emulamos una shell real de Kali Linux para demostrar cómo el auditor ejecuta el ataque paso a paso. Primero, realizamos un reconocimiento pasivo de red con `arp-scan` para listar todos los hosts y sus MACs. Segundo, habilitamos el reenvío de paquetes en el kernel del sistema para no cortar la conectividad de la víctima. Tercero, iniciamos el envenenamiento bidireccional indicando la IP de la víctima y la IP del gateway a la herramienta `arpspoof`. Por último, abrimos un analizador de tráfico de línea de comandos como `tshark` para capturar únicamente las peticiones HTTP de tipo POST, que es donde viajan los logins en texto plano."
+##### C. Guión del Expositor (Qué decir en voz alta)
+> "Iniciamos la tercera parte de la exposición analizando las herramientas de la terminal de Kali Linux que hacen posibles estos ataques. Primero, ejecutamos `arp-scan` en la consola para descubrir qué equipos están activos en nuestro segmento local y registrar sus MACs. Segundo, habilitamos el reenvío de paquetes IP en el kernel del sistema operativo mediante `sysctl` para evitar bloquear la conexión de las víctimas. Tercero, corremos el comando `arpspoof` indicando de forma bidireccional el objetivo y la puerta de enlace. Finalmente, iniciamos `tshark` en la interfaz de red para capturar el tráfico y, mediante filtros, extraer las contraseñas en texto plano enviadas a través del protocolo HTTP."
 
 ---
 
 ## DIAPOSITIVA 12: Mitigaciones Cisco IOS CLI
-### "Configuración activa de comandos de seguridad del conmutador"
+### Presenta: Integrante 3
+#### "El endurecimiento activo de la configuración del switch"
 
-#### 1. Sustento Teórico
-*   **Port-Security**: Limita el número de direcciones MAC aprendidas en un puerto físico. Al exceder el límite, apaga la interfaz (`err-disabled`) previniendo ataques de MAC Flooping.
-*   **DHCP Snooping**: Filtra mensajes DHCP Offer maliciosos declarando puertos específicos como "confiables" (trust) y el resto como "no confiables" (untrust).
-*   **DAI (Dynamic ARP Inspection)**: Compara las respuestas ARP entrantes con la tabla de asociaciones IP-MAC generada por DHCP Snooping. Si no coincide, las tramas ARP se descartan en el puerto, bloqueando el ARP Spoofing.
-*   **BPDU Guard**: Desactiva el puerto de acceso si recibe cualquier BPDU de STP, previniendo el secuestro de la raíz.
+##### A. Sustento Teórico Detallado
+*   **Port-Security (Seguridad de Puerto)**: Directiva que limita la cantidad de direcciones MAC que pueden registrarse en una interfaz FastEthernet. Al detectar una dirección no autorizada (violación), el switch Catalyst cambia el estado del puerto a `err-disabled` (apagado lógico total). Comando:
+    `switchport port-security violation shutdown`
+*   **DHCP Snooping (Inspección DHCP)**: Crea una base de datos vinculante IP-MAC-Puerto en el switch. Define puertos **Confiables (Trust)** (donde está el router/servidor legítimo) y **No Confiables (Untrust)** (donde se conectan los usuarios). Si un puerto no confiable envía mensajes DHCP de tipo *Offer* o *Ack*, el switch los descarta inmediatamente.
+*   **DAI (Dynamic ARP Inspection)**: Mitiga el ARP Spoofing. Utiliza la base de datos de DHCP Snooping para validar las tramas ARP. Si llega un ARP Reply en un puerto y la asociación IP-MAC de la trama no coincide con el registro seguro de DHCP Snooping, el switch descarta el paquete ARP al instante.
+*   **BPDU Guard**: Diseñado para puertos de acceso final de usuario (donde no deberían conectarse switches). Si el puerto recibe cualquier BPDU de STP, el switch asume que hay una intrusión o un bucle físico y apaga el puerto inmediatamente cambiándolo a `err-disabled`.
 
-#### 2. Flujo de Interacción en Vivo
-1.  Haz clic en **`Configurar Port-Security`**. Revisa los comandos de Cisco IOS inyectados en la consola.
-2.  Haz clic en **`Configurar DHCP Snooping y DAI`**. Observa los comandos de filtrado e inspección de tramas ARP.
-3.  Haz clic en **`Configurar STP BPDU Guard`**. Observa los comandos aplicados a los puertos de acceso de usuario.
-4.  Haz clic en **`Probar Resistencia de Red`**. Observa cómo la CLI de Cisco despliega los logs de violación reales en rojo bloqueando las interfaces virtuales.
+##### B. Flujo de Interacción en el Simulador
+1.  Haz clic en el botón **`Configurar Port-Security`**. Revisa los comandos Cisco IOS impresos en la consola Catalyst.
+2.  Haz clic en **`Configurar DHCP Snooping y DAI`**. Observa los comandos de activación en la VLAN 10 y la declaración del puerto Fa0/24 como untrusted.
+3.  Haz clic en **`Configurar STP BPDU Guard`**. Observa la activación del spanning-tree en el rango de puertos de acceso.
+4.  Haz clic en **`Probar Resistencia de Red`**. Observa cómo la consola del switch Catalyst despliega alertas críticas de violación en rojo (`%PORT_SECURITY-2-PSECURE_VIOLATION`, `%SW_DAI-4-...VIOLATION`) confirmando que el switch ha bloqueado los puertos ofensivos.
 
-#### 3. Guión Sugerido (Qué decir)
-> "Para neutralizar estos ataques en entornos corporativos, debemos aplicar hardening en el switch. Al configurar 'Port-Security', limitamos el puerto Fa0/1 a una sola dirección MAC legítima; si un atacante intenta usar macof, el switch bloquea el puerto al instante arrojando un log de error. Al habilitar 'DHCP Snooping' y 'DAI', el switch inspecciona todas las respuestas ARP comparándolas con la base de datos de DHCP; si no coinciden, la trama ARP maliciosa se descarta en el acto. Y con 'BPDU Guard', si el atacante conecta un switch no autorizado para intentar secuestrar el Spanning Tree, el puerto físico de usuario se apaga automáticamente por seguridad."
+##### C. Guión del Expositor (Qué decir en voz alta)
+> "Para neutralizar estas amenazas, debemos configurar el switch a nivel de consola Cisco IOS. Al aplicar 'Port-Security', limitamos el puerto físico a una sola MAC; si se inyectan MACs falsas, el switch Catalyst apaga el puerto y lo coloca en estado de error desactivado. Para detener el ARP Spoofing y los servidores Rogue, habilitamos 'DHCP Snooping' y 'Dynamic ARP Inspection' en la VLAN. A partir de ese momento, el switch inspecciona cada paquete ARP comparándolo con la tabla segura de DHCP y, si hay una discrepancia, descarta la trama. Al hacer clic en 'Probar Resistencia', observamos cómo el switch IOS despliega logs de alertas de violación reales en consola, bloqueando al atacante de inmediato."
 
 ---
 
 ## DIAPOSITIVA 13: Autenticación IEEE 802.1X
-### "El control definitivo de acceso a nivel de puerto"
+### Presenta: Integrante 3
+#### "La defensa AAA definitiva en la capa de acceso"
 
-#### 1. Sustento Teórico
-*   **Estándar IEEE 802.1X**: Control de acceso basado en puertos. Divide la comunicación en 3 roles:
-    *   **Suplicante**: Dispositivo que desea conectarse (utiliza tramas **EAPOL** - Extensible Authentication Protocol over LAN).
-    *   **Autenticador**: El switch físico de red.
-    *   **Servidor de Autenticación**: Servidor RADIUS/Cisco ISE conectado al Directorio Activo de la empresa.
-*   **Asignación Dinámica de VLAN (Dynamic VLAN Assignment)**: Al validar el login del suplicante, el servidor RADIUS devuelve el atributo `Tunnel-Private-Group-ID` indicando la VLAN asignada al perfil del empleado.
+##### A. Sustento Teórico Detallado
+*   **Arquitectura IEEE 802.1X**: Estándar de control de acceso de red basado en puertos. Bloquea físicamente todo el tráfico de datos en la interfaz del switch Catalyst hasta que el host demuestre credenciales corporativas correctas. Utiliza tres componentes:
+    *   *Suplicante (Client)*: El software cliente instalado en el host del usuario (transmite tramas de control **EAPOL** - EAP over LAN).
+    *   *Autenticador (Switch)*: El conmutador físico que abre o cierra el paso lógico de tramas.
+    *   *Servidor de Autenticación*: Un servidor central RADIUS (ej. Cisco ISE) que valida las identidades contra la base de datos corporativa.
+*   **Asignación Dinámica de VLAN (Dynamic VLAN)**: Una de las características avanzadas de 802.1X. Cuando el servidor RADIUS aprueba el acceso, devuelve un paquete de tipo `Access-Accept` que contiene atributos IETF adicionales:
+    *   `Tunnel-Type` = `13` (VLAN)
+    *   `Tunnel-Medium-Type` = `6` (802)
+    *   `Tunnel-Private-Group-ID` = `"VLAN ID"` (ej. `40`)
+    El switch lee estos atributos y configura dinámicamente el puerto físico del usuario en la VLAN asignada a su perfil. Si las credenciales fallan, envía un `Access-Reject` y el puerto permanece bloqueado.
 
-#### 2. Flujo de Interacción en Vivo
-1.  Selecciona en el dropdown el usuario **`dev_sistemas`** y haz clic en **`Iniciar Autenticación (EAPOL)`**.
-2.  Observa cómo el LED del puerto se activa en morado y se asigna dinámicamente a la `VLAN 40 (Sistemas)`.
-3.  Selecciona al usuario intruso **`intruder`** e inicia autenticación. Observa cómo el LED parpadea en rojo y el puerto se bloquea con un estado de `Access-Reject`.
+##### B. Flujo de Interacción en el Simulador
+1.  En la tarjeta de 'Suplicante', selecciona al usuario **`dev_sistemas`** en el menú desplegable.
+2.  Haz clic en el botón **`Iniciar Autenticación (EAPOL)`**.
+3.  Observa cómo el LED del puerto Fa0/5 cambia de color gris a morado y se abre lógicamente en la **`VLAN 40`**.
+4.  Selecciona al usuario **`intruder`** (Intruso) e inicia la autenticación. Observa cómo el LED parpadea en color rojo y el estado del puerto cambia a **`Bloqueado`** debido al `Access-Reject`.
 
-#### 3. Guión Sugerido (Qué decir)
-> "La defensa perimetral de red interna corporativa definitiva es la autenticación IEEE 802.1X. Mediante el protocolo EAPOL, el cliente o suplicante envía sus credenciales al switch autenticador, quien a su vez las valida contra un servidor centralizado RADIUS. Si seleccionamos un usuario legítimo como 'dev_sistemas', el servidor RADIUS no solo aprueba el acceso, sino que le indica al switch en qué VLAN lógica exacta debe posicionar el puerto físico del usuario. Si un intruso intenta conectarse, la trama EAPOL es denegada, y el puerto físico del switch Catalyst se bloquea de forma inmediata."
+##### C. Guión del Expositor (Qué decir en voz alta)
+> "La autenticación IEEE 802.1X es el estándar definitivo de seguridad AAA en redes corporativas. Bloquea el puerto del switch lógicamente, permitiendo únicamente tramas EAPOL de negociación. En la simulación interactiva, si seleccionamos al usuario 'dev_sistemas', el cliente envía sus credenciales. El switch las reenvía al servidor RADIUS y, al recibir un 'Access-Accept', el conmutador no solo abre el puerto, sino que lo asigna dinámicamente a la VLAN 40 asignada a Sistemas. Si un atacante o intruso intenta conectarse, las credenciales son rechazadas con un 'Access-Reject', y la interfaz física del switch permanece bloqueada a nivel lógico de datos."
 
 ---
 
 ## DIAPOSITIVA 14: Trivia de Retroalimentación
-### "Consolidación interactiva de conceptos académicos"
+### Presenta: Integrante 3
+#### "Consolidación interactiva y validación académica"
 
-#### 1. Sustento Teórico
-*   Este módulo consolida el aprendizaje de los protocolos y conceptos expuestos, forzando la asimilación del comportamiento lógico y defensivo de los mismos.
+##### A. Sustento Teórico Detallado
+*   Esta sección evalúa el conocimiento técnico de la audiencia mediante preguntas de opción múltiple con explicaciones dinámicas de la lógica de red.
+*   *Pregunta 1*: Mitigación de Rogue DHCP -> **DHCP Snooping** (crea la tabla de vinculación segura).
+*   *Pregunta 2*: MAC Flooding Fail-Open -> **Actúa como Hub** (inunda tramas por todos los puertos).
+*   *Pregunta 3*: Scope Changed en CVSS -> **Crítico** (indica escalada fuera de la caja de control).
+*   *Pregunta 4*: Atributo de VLAN dinámica -> **Tunnel-Private-Group-ID** (indica la etiqueta ID de la VLAN).
 
-#### 2. Flujo de Interacción en Vivo
-1.  Lee la pregunta en voz alta.
-2.  Haz clic en la opción correcta (ej. para la pregunta 1 la respuesta es **`DHCP Snooping`**, para la 2 es **`Actúa como HUB`**).
-3.  Muestra la retroalimentación técnica en verde y avanza a la siguiente pregunta.
-4.  Si deseas repetir la prueba con el jurado, haz clic en **`Reiniciar Cuestionario`**.
+##### B. Flujo de Interacción en el Simulador
+1.  Lee la pregunta y las opciones mostradas en el panel de trivia.
+2.  Haz clic en la opción correcta. Observa cómo el botón se pone de color verde (`Correcto`), el contador de puntuación incrementa y el cuadro inferior muestra el sustento de la respuesta.
+3.  Haz clic en **`Reiniciar Cuestionario`** para volver a jugar con la audiencia.
 
-#### 3. Guión Sugerido (Qué decir)
-> "Para consolidar el aprendizaje y evaluar la retención de los conceptos, el portal cuenta con un cuestionario académico de retroalimentación interactiva. Por ejemplo, al evaluar la mitigación de servidores DHCP Rogue, la respuesta correcta es DHCP Snooping. El simulador nos explica inmediatamente que esto se debe a que filtra ofertas DHCP provenientes de puertos no confiables y crea la base de datos de vinculación IP-MAC en el conmutador."
+##### C. Guión del Expositor (Qué decir en voz alta)
+> "Para consolidar los conceptos clave y validar la asimilación del contenido técnico, la web integra un módulo interactivo de trivia. Por ejemplo, al preguntar qué comportamiento adopta un switch ante un MAC Flooding exitoso, la respuesta correcta es que actúa como un HUB. La plataforma nos despliega la retroalimentación técnica: el switch pierde la capacidad de mapear puertos y se ve obligado a inundar las tramas unicast para evitar que la red caiga por completo en la empresa."
 
 ---
 
 ## DIAPOSITIVA 15: Conclusiones y Resiliencia
-### "Arquitecturas seguras bajo el principio Zero-Trust"
+### Presenta: Integrante 3
+#### "Diseño seguro bajo el modelo de Confianza Cero (Zero Trust)"
 
-#### 1. Sustento Teórico
-*   **Zero-Trust (Confianza Cero)**: Principio de diseño de seguridad de red donde nunca se confía por defecto, siempre se verifica y se aplican privilegios mínimos lógicos.
-*   **Resiliencia**: Capacidad de la infraestructura de red de soportar ataques continuos y mantener su operatividad bloqueando las amenazas en el borde del acceso físico.
+##### A. Sustento Teórico Detallado
+*   **Modelo Zero-Trust (Confianza Cero)**: Filosofía moderna de seguridad de red que establece el principio de: *"Nunca confiar, siempre verificar"*. Elimina el concepto de red interna segura por el simple hecho de estar detrás del perímetro físico.
+*   **Diseño Seguro de Capa 2/3**: Exige la implementación obligatoria de directivas de mitigación activas en el hardware (switches de acceso):
+    *   Desactivar puertos no utilizados y asignarlos a una VLAN "muerta" (no enrutada).
+    *   Modificar el identificador de la VLAN Nativa (evitar usar la VLAN 1 por defecto).
+    *   Desactivar DTP en puertos de usuarios finales para evitar Switch Spoofing.
+    *   Activar DAI, DHCP Snooping y Port-Security de forma global.
 
-#### 2. Flujo de Interacción en Vivo
-1.  Muestra la pantalla que indica que la red actual está desprotegida.
+##### B. Flujo de Interacción en el Simulador
+1.  Se muestra en el simulador final el estado de "Red vulnerable" sin protecciones activas.
 2.  Haz clic en el botón **`Activar Escudo de Red (Zero Trust)`**.
-3.  Observa cómo se activa el escudo verde brillante y los logs de `resilience_shield.log` confirman que las mitigaciones están activas en todos los conmutadores lógicos corporativos de forma global.
+3.  Observa cómo el escudo del panel visual se enciende en verde brillante, y la terminal `resilience_shield.log` imprime los logs de activación globales de DAI y Port-Security en toda la topología lógica corporativa.
+4.  Haz clic en **`Reiniciar Presentación`** si deseas volver a la portada de inicio.
 
-#### 3. Guión Sugerido (Qué decir)
-> "Como conclusiones de esta auditoría y análisis de red, debemos recalcar que la Capa 2 es el cimiento de la comunicación informática. La adopción de arquitecturas de Confianza Cero o 'Zero-Trust' es obligatoria: no se debe confiar ciegamente en ningún equipo local. Al presionar 'Activar Escudo de Red', aplicamos un endurecimiento coordinado. Al blindar la infraestructura con DHCP Snooping, DAI, Port-Security, BPDU Guard y autenticación 802.1X, convertimos una topología vulnerable en una red altamente resiliente, capaz de auto-protegerse contra ataques en su propio borde local. Con esto, finalizamos nuestra exposición y abrimos el espacio para las preguntas del jurado. Muchas gracias."
+##### C. Guión del Expositor (Qué decir en voz alta)
+> "Como conclusiones de este análisis, debemos recalcar que la Capa 2 es el cimiento de la comunicación. Implementar seguridad de aplicación es inútil si la infraestructura física local es vulnerable. Debemos desterrar el modelo de confianza implícita tradicional y migrar hacia un diseño de 'Confianza Cero' o Zero-Trust. Al hacer clic en 'Activar Escudo de Red', aplicamos un endurecimiento completo a nivel de switch. Al blindar las interfaces con directivas de seguridad como DAI, DHCP Snooping y Port-Security, logramos que la red de acceso local sea verdaderamente resiliente ante cualquier vector de ataque. Con esto concluimos nuestra presentación y abrimos el panel para sus preguntas. Muchas gracias."
