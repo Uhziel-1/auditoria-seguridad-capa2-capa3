@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguridad y Auditoría de Redes | Redes Informáticas II</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS for utility styles (CDN compatible with custom styles) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        arp: '#3b82f6',
+                        stp: '#a855f7',
+                        dhcp: '#f59e0b',
+                        ipv6: '#10b981',
+                        error: '#ef4444'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    
+    <!-- Barra de Progreso Superior Interactiva -->
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+        <div class="progress-ticks" id="progressTicks"></div>
+    </div>
+
+    <!-- Cabecera de la Aplicación -->
+    <header class="app-header">
+        <div class="logo">
+            <span class="logo-icon">🔒</span>
+            <div class="logo-text">
+                <h1>Seguridad y Auditoría de Redes</h1>
+                <span class="subtitle">Redes Informáticas II - Ingeniería Administrativa</span>
+            </div>
+        </div>
+        <div class="header-controls">
+            <button id="tocToggle" class="btn btn-secondary" title="Índice de Temas">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                <span>Índice</span>
+            </button>
+            <button id="helpBtn" class="btn btn-icon" title="Ayuda y Atajos">?</button>
+        </div>
+    </header>
+
+    <!-- Menú de Navegación Lateral (TOC) -->
+    <aside class="sidebar-toc" id="sidebarToc">
+        <div class="sidebar-header">
+            <h3>Contenido de Exposición</h3>
+            <button id="tocClose" class="btn-close">&times;</button>
+        </div>
+        <nav class="toc-nav">
+            <ul>
+                <li data-slide="0" class="active"><span>01</span> Portada y Topología</li>
+                <li data-slide="1"><span>02</span> Epistemología y Enfoques</li>
+                <li data-slide="2"><span>03</span> Calculador CVSS v3.1</li>
+                <li data-slide="3"><span>04</span> Estructura y RFC de ARP</li>
+                <li data-slide="4"><span>05</span> Explotación: ARP Spoofing</li>
+                <li data-slide="5"><span>06</span> Explotación: MAC Flooding</li>
+                <li data-slide="6"><span>07</span> Explotación: Secuestro STP</li>
+                <li data-slide="7"><span>08</span> Explotación: VLAN Hopping</li>
+                <li data-slide="8"><span>09</span> Explotación: DHCP Starvation</li>
+                <li data-slide="9"><span>10</span> Explotación: NDP/RA Spoofing</li>
+                <li data-slide="10"><span>11</span> Terminal Kali Linux</li>
+                <li data-slide="11"><span>12</span> Mitigación Switch Cisco</li>
+                <li data-slide="12"><span>13</span> Autenticación IEEE 802.1X</li>
+                <li data-slide="13"><span>14</span> Trivia de Retroalimentación</li>
+                <li data-slide="14"><span>15</span> Conclusiones de Resiliencia</li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <p>Redes Informáticas II | 2026</p>
+        </div>
+    </aside>
+
+    <!-- Contenedor Principal de Diapositivas -->
+    <main class="slides-container" id="slidesContainer">
+
+        <!-- DIAPOSITIVA 1: Portada y Presentación -->
+        <section class="slide active" id="slide-0">
+            <div class="slide-grid">
+                <div class="theory-panel">
+                    <span class="badge blue">Tema 01 / Introducción</span>
+                    <h2 class="slide-title">Auditoría y Pentesting de Redes</h2>
+                    <p class="lead">Análisis empírico y mitigación práctica de ataques lógicos en infraestructura de Capas 2 y 3 del modelo OSI.</p>
+                    
+                    <div class="accordion-container">
+                        <details open class="accordion-item">
+                            <summary class="accordion-title">Objetivos Generales de la Exposición</summary>
+                            <div class="accordion-content">
+                                <p>El objetivo principal es demostrar que la seguridad perimetral tradicional (firewalls, IDS/IPS) es insuficiente si los cimientos de acceso local carecen de protección lógica.</p>
+                                <ul class="list-disc pl-4 mt-2">
+                                    <li>Comprender las debilidades intrínsecas en protocolos de Capa 2 (ARP, STP, DHCP, DTP).</li>
+                                    <li>Simular de forma controlada ataques avanzados (MitM, inundación, secuestro, salto de segmento).</li>
+                                    <li>Implementar contramedidas a nivel de switch (Cisco IOS) y control de accesos corporativo (802.1X).</li>
+                                </ul>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Estructura de la Presentación Web</summary>
+                            <div class="accordion-content">
+                                <p>Esta aplicación interactiva cuenta con un diseño de pantalla dividida:</p>
+                                <ul class="list-disc pl-4 mt-2">
+                                    <li><strong>Columna Izquierda (40%):</strong> Contenido teórico formal estructurado para estudio.</li>
+                                    <li><strong>Columna Derecha (60%):</strong> Simuladores con topologías SVG animadas, CLI realistas y registro de logs en tiempo real para entender el flujo físico e interno de la red.</li>
+                                </ul>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="interactive-helper">
+                        <span class="helper-icon">💡</span>
+                        <p><strong>Guía del simulador:</strong> Presiona el botón "Iniciar Auditoría" a la derecha para avanzar a la siguiente sección e iniciar el análisis de seguridad de la infraestructura corporativa.</p>
+                    </div>
+                </div>
+                
+                <div class="visual-panel">
+                    <div class="widget-container">
+                        <h3 class="widget-title">Simulador de Tráfico Corporativo (Legítimo)</h3>
+                        <div class="widget-content flex items-center justify-center p-6">
+                            <div class="glass-panel text-center flex flex-col items-center justify-center max-w-lg space-y-4">
+                                <div class="relative w-16 h-16 mb-2">
+                                    <div class="absolute inset-0 bg-blue-500/20 rounded-full animate-ping"></div>
+                                    <div class="relative flex items-center justify-center w-16 h-16 rounded-full bg-blue-600/20 border border-blue-500/40 text-blue-400 text-2xl font-bold">▲</div>
+                                </div>
+                                <h4 class="text-white text-lg font-bold">Topología General de Red</h4>
+                                <p class="text-xs text-slate-400 leading-relaxed">
+                                    Un mapa lógico de la red corporativa. En este momento, tramas Ethernet legítimas circulan con normalidad entre los clientes, switches y el Gateway.
+                                </p>
+                                <button id="btn-start-presentation" class="btn btn-primary px-6 py-2.5 mt-2">Iniciar Auditoría de Red</button>
+                            </div>
+                        </div>
+                        <div class="terminal-logs">
+                            <div class="terminal-header">
+                                <span>infra_monitor.log</span>
+                            </div>
+                            <div class="terminal-body" id="log-0">
+                                <span class="log-success">[SYS] Monitoreo activado. Todos los switches en modo normal de reenvío.</span>
+                                <span class="log-info">[INFO] Tráfico legítimo detectado en VLAN 10 y VLAN 20.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIAPOSITIVA 2: Epistemología -->
+        <section class="slide" id="slide-1">
+            <div class="slide-grid">
+                <div class="theory-panel">
+                    <span class="badge blue">Tema 02 / Fundamentos</span>
+                    <h2 class="slide-title">Metodologías de Evaluación de Red</h2>
+                    <p class="lead">Las diferencias metodológicas entre validar cumplimiento de políticas, evaluar fallos por firmas y emular ataques reales.</p>
+                    
+                    <div class="accordion-container">
+                        <details open class="accordion-item">
+                            <summary class="accordion-title">Auditoría de Seguridad (Cumplimiento)</summary>
+                            <div class="accordion-content">
+                                <p>Un proceso formal y estático enfocado en la comparación de archivos de configuración física, reglas de firewall y políticas organizacionales contra estándares de la industria (ej. PCI-DSS, ISO/IEC 27001).</p>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Evaluación de Vulnerabilidades (Automatizado)</summary>
+                            <div class="accordion-content">
+                                <p>Proceso automatizado mediante escáneres (ej. Nessus, OpenVAS) que identifica, clasifica y reporta debilidades conocidas en base a firmas públicas de vulnerabilidades (CVE/NVD), sin explotar activamente la red para confirmar el impacto.</p>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Pruebas de Penetración / Pentesting (Explotación)</summary>
+                            <div class="accordion-content">
+                                <p>Emulación de las tácticas y técnicas de un atacante real para validar la explotabilidad de las vulnerabilidades descubiertas. Se dividen en:</p>
+                                <ul class="list-disc pl-4 mt-2">
+                                    <li><strong>Caja Negra:</strong> Sin información previa de la infraestructura de red.</li>
+                                    <li><strong>Caja Gris:</strong> Información parcial (ej. credenciales de usuario básico).</li>
+                                    <li><strong>Caja Blanca:</strong> Acceso total (código fuente, diagramas, contraseñas de switches).</li>
+                                </ul>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="interactive-helper">
+                        <span class="helper-icon">⚡</span>
+                        <p><strong>Guía del simulador:</strong> Alterna entre las tres pestañas en la sección de simulación. Ejecuta las acciones indicadas para ver cómo interactúan las tres metodologías en un entorno de red.</p>
+                    </div>
+                </div>
+                
+                <div class="visual-panel">
+                    <div class="widget-container">
+                        <h3 class="widget-title">Visor de Enfoques de Seguridad</h3>
+                        <div class="widget-content">
+                            <!-- Selector de pestañas -->
+                            <div class="tab-header-row mb-4">
+                                <button class="btn-tab-header active" id="btn-epist-audit">Auditoría</button>
+                                <button class="btn-tab-header" id="btn-epist-vuln">Vulnerabilidades</button>
+                                <button class="btn-tab-header" id="btn-epist-pentest">Pentesting</button>
+                            </div>
+
+                            <!-- Contenido pestaña 1: Auditoría -->
+                            <div class="tab-content active" id="epist-audit-panel">
+                                <p class="text-xs text-slate-400 mb-3">Lista de cumplimiento técnico para switch perimetral (Cisco IOS - Norma PCI-DSS):</p>
+                                <div class="space-y-2 max-w-md">
+                                    <label class="flex items-center space-x-3 bg-slate-900/60 p-2 rounded border border-slate-800 cursor-pointer">
+                                        <input type="checkbox" id="chk-audit-telnet" class="rounded text-blue-500 bg-slate-800 border-slate-700">
+                                        <span class="text-xs text-slate-300">Desactivar servicio Telnet (Puerto TCP 23)</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 bg-slate-900/60 p-2 rounded border border-slate-800 cursor-pointer">
+                                        <input type="checkbox" id="chk-audit-vlan1" class="rounded text-blue-500 bg-slate-800 border-slate-700">
+                                        <span class="text-xs text-slate-300">Aislar puertos de VLAN Nativa (VLAN 1 default)</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 bg-slate-900/60 p-2 rounded border border-slate-800 cursor-pointer">
+                                        <input type="checkbox" id="chk-audit-pass" class="rounded text-blue-500 bg-slate-800 border-slate-700">
+                                        <span class="text-xs text-slate-300">Establecer contraseñas de enable cifradas (Secret)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Contenido pestaña 2: Vulnerabilidades -->
+                            <div class="tab-content" id="epist-vuln-panel">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-xs text-slate-400">Escáner de Red por Firmas Activo</span>
+                                    <button class="btn btn-primary px-3 py-1 text-xs" id="btn-run-nessus">Lanzar Escáner Nessus</button>
+                                </div>
+                                <div class="w-full bg-slate-900/60 rounded border border-slate-800 p-3 h-28 overflow-y-auto" id="vuln-scan-list">
+                                    <div class="text-xs text-slate-500 text-center py-4">Haz clic en 'Lanzar Escáner Nessus' para auditar la subred.</div>
+                                </div>
+                            </div>
+
+                            <!-- Contenido pestaña 3: Pentesting -->
+                            <div class="tab-content" id="epist-pentest-panel">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-xs text-slate-400">Ataque Simulado en Red</span>
+                                    <div class="flex gap-2">
+                                        <button class="btn btn-secondary text-xs px-2.5 py-1" id="btn-box-black">Caja Negra</button>
+                                        <button class="btn btn-secondary text-xs px-2.5 py-1 active" id="btn-box-grey">Caja Gris</button>
+                                    </div>
+                                </div>
+                                <div class="w-full bg-slate-900/60 rounded border border-slate-800 p-3 text-xs leading-relaxed text-slate-300" id="pentest-diagram-box">
+                                    <div class="flex items-center justify-around h-20">
+                                        <div class="p-2 border border-slate-700 bg-slate-800 rounded text-center">Pentester</div>
+                                        <div class="w-12 h-[2px] bg-red-500"></div>
+                                        <div class="p-2 border border-blue-800 bg-slate-950 rounded text-center" id="pentest-target-node">Puerto Sala Juntas (Fa0/5)</div>
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 text-center mt-2" id="pentest-desc">El pentester inicia en modo Caja Gris con un puerto activo y credenciales de usuario básico.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="terminal-logs">
+                            <div class="terminal-header">
+                                <span>visor_metodologia.log</span>
+                            </div>
+                            <div class="terminal-body" id="log-1">
+                                <span class="log-info">[SYS] Seleccione un método para auditar configuraciones de red.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIAPOSITIVA 3: CVSS v3.1 Calculator -->
+        <section class="slide" id="slide-2">
+            <div class="slide-grid">
+                <div class="theory-panel">
+                    <span class="badge blue">Tema 03 / Gestión de Riesgos</span>
+                    <h2 class="slide-title">Clasificación de Gravedad CVSS</h2>
+                    <p class="lead">CVSS v3.1 provee un marco estandarizado y cuantitativo para calcular la severidad y el riesgo de un fallo de seguridad.</p>
+                    
+                    <div class="accordion-container">
+                        <details open class="accordion-item">
+                            <summary class="accordion-title">Componentes Métricos del Scoring</summary>
+                            <div class="accordion-content">
+                                <ul class="list-disc pl-4 space-y-1">
+                                    <li><strong>Explotabilidad:</strong> Mide la dificultad técnica para explotar la vulnerabilidad (Vector de Ataque, Complejidad, Privilegios, Interacción del Usuario).</li>
+                                    <li><strong>Impacto:</strong> Mide el daño causado sobre la Confidencialidad (C), Integridad (I) y Disponibilidad (A) en el componente objetivo.</li>
+                                </ul>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Métrica Scope (Alcance): La Más Crítica</summary>
+                            <div class="accordion-content">
+                                <p>Define si un fallo compromete un componente físico/lógico fuera del entorno de seguridad de la aplicación afectada. Si el Scope cambia de <strong>Unchanged (U)</strong> a <strong>Changed (C)</strong>, la severidad final aumenta drásticamente (ej. un exploit en un software que compromete el sistema operativo base).</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="interactive-helper">
+                        <span class="helper-icon">⚙</span>
+                        <p><strong>Configuración de la calculadora:</strong> Interactúa con los selectores para calcular el impacto en tiempo real. Usa los botones "Preset" para cargar fallos conocidos.</p>
+                    </div>
+                </div>
+                
+                <div class="visual-panel">
+                    <div class="widget-container">
+                        <h3 class="widget-title">Calculadora Interactiva de Severidad CVSS v3.1</h3>
+                        <div class="widget-content">
+                            <div class="cvss-calculator-layout">
+                                <div class="cvss-selector-col">
+                                    <div class="cvss-selector-item">
+                                        <label for="cvss-av">Vector de Ataque (AV)</label>
+                                        <select id="cvss-av">
+                                            <option value="0.85">Network (Red) - 0.85</option>
+                                            <option value="0.62">Adjacent (Red Local) - 0.62</option>
+                                            <option value="0.55">Local - 0.55</option>
+                                            <option value="0.20">Physical (Físico) - 0.20</option>
+                                        </select>
+                                    </div>
+                                    <div class="cvss-selector-item">
+                                        <label for="cvss-ac">Complejidad (AC)</label>
+                                        <select id="cvss-ac">
+                                            <option value="0.77">Low (Baja) - 0.77</option>
+                                            <option value="0.44">High (Alta) - 0.44</option>
+                                        </select>
+                                    </div>
+                                    <div class="cvss-selector-item">
+                                        <label for="cvss-pr">Privilegios Requeridos (PR)</label>
+                                        <select id="cvss-pr">
+                                            <option value="0.85">None (Ninguno) - 0.85</option>
+                                            <option value="0.62">Low (Bajo) - 0.62</option>
+                                            <option value="0.27">High (Alto) - 0.27</option>
+                                        </select>
+                                    </div>
+                                    <div class="cvss-selector-item">
+                                        <label for="cvss-ui">Interacción de Usuario (UI)</label>
+                                        <select id="cvss-ui">
+                                            <option value="0.85">None (Ninguna) - 0.85</option>
+                                            <option value="0.62">Required (Requerida) - 0.62</option>
+                                        </select>
+                                    </div>
+                                    <div class="cvss-selector-item">
+                                        <label for="cvss-s">Alcance (Scope - S)</label>
+                                        <select id="cvss-s">
+                                            <option value="changed">Changed (Cambiado)</option>
+                                            <option value="unchanged">Unchanged (Sin cambios)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="cvss-display-col">
+                                    <div class="cvss-preset-row">
+                                        <button class="btn-cvss-preset" data-preset="sigred">SigRed</button>
+                                        <button class="btn-cvss-preset" data-preset="log4shell">Log4Shell</button>
+                                        <button class="btn-cvss-preset" data-preset="printnightmare">PrintNightmare</button>
+                                    </div>
+                                    
+                                    <div class="cvss-badge-card critical" id="cvss-score-card">
+                                        <span class="cvss-badge-val" id="cvss-score-val">10.0</span>
+                                        <span class="cvss-badge-severity" id="cvss-score-severity">Crítico</span>
+                                    </div>
+                                    
+                                    <div class="cvss-vector-str" id="cvss-vector-str">CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H</div>
+                                </div>
+                            </div>
+                            <div class="w-full bg-slate-900/50 p-2.5 rounded border border-slate-800 text-[11px] text-slate-400 mt-3" id="cvss-explanation">
+                                <strong>Análisis del Caso</strong>: Explotable externamente a través de la red (AV:N), complejidad baja, no requiere privilegios ni interacción del usuario. El Scope cambiado (S:C) indica peligro crítico de escalada lateral.
+                            </div>
+                        </div>
+                        <div class="terminal-logs">
+                            <div class="terminal-header">
+                                <span>cvss_calculator.log</span>
+                            </div>
+                            <div class="terminal-body" id="log-2">
+                                <span class="log-info">[INFO] Calculadora inicializada. Vector cargado: SigRed (CVE-2020-1350).</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIAPOSITIVA 4: ARP RFC 826 Structure -->
+        <section class="slide" id="slide-3">
+            <div class="slide-grid">
+                <div class="theory-panel">
+                    <span class="badge blue">Tema 04 / Capa de Enlace</span>
+                    <h2 class="slide-title">Estructura del Protocolo ARP</h2>
+                    <p class="lead">El protocolo ARP (Address Resolution Protocol - RFC 826) se encarga de resolver direcciones IP de Capa 3 a direcciones MAC físicas de Capa 2.</p>
+                    
+                    <div class="accordion-container">
+                        <details open class="accordion-item">
+                            <summary class="accordion-title">Mapeo Lógico-Físico y Mensajes DORA</summary>
+                            <div class="accordion-content">
+                                <p>Cuando una máquina necesita enviar datos a una IP en el mismo segmento y no conoce su MAC, envía un <strong>ARP Request</strong> (de difusión en la red). El host que posee esa IP responde con un <strong>ARP Reply</strong> (unicast).</p>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Fallo Crítico de Diseño: Confianza Ciega</summary>
+                            <div class="accordion-content">
+                                <p>ARP es un protocolo <strong>stateless (sin estado)</strong>. Los dispositivos no conservan memoria de si enviaron una solicitud o no. Si reciben un ARP Reply no solicitado (conocido como <strong>Gratuitous ARP</strong>), actualizan su caché dinámicamente de forma ciega y sin validación.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="interactive-helper">
+                        <span class="helper-icon">💡</span>
+                        <p><strong>Guía del simulador:</strong> Haz clic en los campos de la cabecera ARP en la sección visual para inspeccionar sus bytes. Presiona "Enviar ARP Request" para animar el envío de un broadcast legítimo.</p>
+                    </div>
+                </div>
+                
+                <div class="visual-panel">
+                    <div class="widget-container">
+                        <h3 class="widget-title">Estructura de Trama ARP (RFC 826)</h3>
+                        <div class="widget-content">
+                            <!-- Estructura de cabeceras en celdas clicables -->
+                            <div class="grid grid-cols-4 gap-1.5 text-center text-[10px] code-font mb-2">
+                                <div class="bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 px-1.5 rounded cursor-pointer transition text-slate-300" data-field="htype">HTYPE<br><span class="text-[8px] text-slate-500">2 Bytes</span></div>
+                                <div class="bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 px-1.5 rounded cursor-pointer transition text-slate-300" data-field="ptype">PTYPE<br><span class="text-[8px] text-slate-500">2 Bytes</span></div>
+                                <div class="bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 px-1.5 rounded cursor-pointer transition text-slate-300" data-field="hlen">HLEN<br><span class="text-[8px] text-slate-500">1 Byte</span></div>
+                                <div class="bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 px-1.5 rounded cursor-pointer transition text-slate-300" data-field="plen">PLEN<br><span class="text-[8px] text-slate-500">1 Byte</span></div>
+                                
+                                <div class="col-span-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 px-1.5 rounded cursor-pointer transition text-slate-300" data-field="oper">OPER (Código de Operación: 1=Req, 2=Rep)<br><span class="text-[8px] text-slate-500">2 Bytes</span></div>
+                                
+                                <div class="col-span-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 px-1.5 rounded cursor-pointer transition text-slate-300" data-field="sha">SHA (Sender MAC Address)<br><span class="text-[8px] text-slate-500">6 Bytes</span></div>
+                                <div class="col-span-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 px-1.5 rounded cursor-pointer transition text-slate-300" data-field="spa">SPA (Sender IP Address)<br><span class="text-[8px] text-slate-500">4 Bytes</span></div>
+                                
+                                <div class="col-span-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 px-1.5 rounded cursor-pointer transition text-slate-300" data-field="tha">THA (Target MAC Address)<br><span class="text-[8px] text-slate-500">6 Bytes</span></div>
+                                <div class="col-span-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 px-1.5 rounded cursor-pointer transition text-slate-300" data-field="tpa">TPA (Target IP Address)<br><span class="text-[8px] text-slate-500">4 Bytes</span></div>
+                            </div>
+
+                            <div class="bg-slate-950/70 p-2.5 rounded-lg border border-slate-800 text-xs text-slate-400 min-h-[45px] mb-2" id="arp-field-desc">
+                                Seleccione un campo de la cabecera ARP para ver su detalle técnico.
+                            </div>
+
+                            <!-- Mini topología animada -->
+                            <div class="topology-container relative" style="height: 130px;">
+                                <div class="absolute top-1/2 left-[10%] -translate-y-1/2 flex flex-col items-center">
+                                    <div class="w-8 h-8 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-slate-300" id="arp-node-a">Host A</div>
+                                    <span class="text-[8px] text-slate-500 mt-1">192.168.1.10</span>
+                                </div>
+                                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+                                    <div class="w-8 h-8 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-slate-400">Switch</div>
+                                </div>
+                                <div class="absolute top-[15%] right-[10%] flex flex-col items-center">
+                                    <div class="w-8 h-8 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-slate-300" id="arp-node-b">Host B</div>
+                                    <span class="text-[8px] text-slate-500 mt-1">192.168.1.20</span>
+                                </div>
+                                <div class="absolute top-[60%] right-[10%] flex flex-col items-center">
+                                    <div class="w-8 h-8 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-slate-300" id="arp-node-c">Host C</div>
+                                    <span class="text-[8px] text-slate-500 mt-1">192.168.1.30</span>
+                                </div>
+                                
+                                <!-- Conexiones de cable -->
+                                <svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 1;">
+                                    <line x1="10%" y1="50%" x2="50%" y2="50%" class="cable-line" id="cable-a-sw" />
+                                    <line x1="50%" y1="50%" x2="90%" y2="25%" class="cable-line" id="cable-b-sw" />
+                                    <line x1="50%" y1="50%" x2="90%" y2="75%" class="cable-line" id="cable-c-sw" />
+                                </svg>
+                                
+                                <!-- Elemento paquete animado dinámico -->
+                                <div class="packet-node-dynamic hidden" id="arp-flow-packet" style="left: 0; top: 0;"></div>
+                            </div>
+                            <button id="btn-send-arp-req" class="btn btn-primary text-xs px-4 py-2 mt-2 w-full">Enviar ARP Request (Broadcast)</button>
+                        </div>
+                        <div class="terminal-logs">
+                            <div class="terminal-header">
+                                <span>arp_monitor.log</span>
+                            </div>
+                            <div class="terminal-body" id="log-3">
+                                <span class="log-info">[INFO] Servidor listo. Esperando tramas de difusión.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIAPOSITIVA 5: ARP Spoofing -->
+        <section class="slide" id="slide-4">
+            <div class="slide-grid">
+                <div class="theory-panel">
+                    <span class="badge red">Tema 05 / Explotación</span>
+                    <h2 class="slide-title">Explotación L2: ARP Spoofing / MitM</h2>
+                    <p class="lead">Envío de respuestas ARP falsificadas (envenenamiento) para secuestrar el tráfico del segmento de red local.</p>
+                    
+                    <div class="accordion-container">
+                        <details open class="accordion-item">
+                            <summary class="accordion-title">Mecánica del Ataque MitM</summary>
+                            <div class="accordion-content">
+                                <p>El atacante envía tramas ARP Reply falsificadas de forma continua a dos víctimas:</p>
+                                <ul class="list-disc pl-4 mt-2">
+                                    <li><strong>A la Víctima:</strong> Indicando que la IP del Gateway (`192.168.1.1`) tiene la dirección MAC del atacante.</li>
+                                    <li><strong>Al Gateway (Router):</strong> Indicando que la IP de la víctima (`192.168.1.10`) tiene la dirección MAC del atacante.</li>
+                                </ul>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">La importancia de IP Forwarding</summary>
+                            <div class="accordion-content">
+                                <p>Por defecto, si una máquina recibe paquetes IP dirigidos a otra IP, los descarta. Al habilitar <code>net.ipv4.ip_forward=1</code> en el kernel Linux de Kali, el procesador redirige la trama al receptor real, permitiendo interceptar datos sin cortar la conexión.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="interactive-helper">
+                        <span class="helper-icon">⚡</span>
+                        <p><strong>Desafío de interceptación:</strong> Activa el reenvío IP en la terminal de Kali, presiona "Lanzar arpspoof", y luego envía una petición HTTP para capturar las credenciales en texto plano.</p>
+                    </div>
+                </div>
+                
+                <div class="visual-panel">
+                    <div class="widget-container">
+                        <h3 class="widget-title">Simulador de Red - Man-in-the-Middle</h3>
+                        <div class="widget-content">
+                            <!-- Diagrama visual de red con 3 hosts -->
+                            <div class="grid grid-cols-3 gap-3 text-center mb-4">
+                                <div class="bg-slate-900/60 p-2.5 rounded border border-slate-800 flex flex-col items-center justify-between">
+                                    <span class="text-xs font-bold text-white mb-1">Víctima (PC)</span>
+                                    <span class="text-xs text-slate-400 mb-1.5">IP: 192.168.1.10</span>
+                                    <div class="w-full bg-slate-950 p-2 rounded text-xs text-left border border-slate-900">
+                                        <span class="text-[10px] text-slate-500 block">CACHÉ ARP:</span>
+                                        <span class="text-slate-300 font-mono block">192.168.1.1</span>
+                                        <span id="victim-cache-mac" class="text-emerald-500 font-mono text-[11px] font-bold block">00:11:11 (Real)</span>
+                                    </div>
+                                </div>
+                                <div class="bg-slate-900/60 p-2.5 rounded border border-red-900/20 flex flex-col items-center relative justify-between">
+                                    <span class="text-xs font-bold text-red-400 mb-1">Atacante (Kali)</span>
+                                    <div class="text-center mb-1">
+                                        <span class="text-xs text-slate-300 block">IP: 192.168.1.99</span>
+                                        <span class="text-xs text-slate-400 font-mono block">MAC: 00:FF:FF:FF</span>
+                                    </div>
+                                    <button class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-2.5 py-1 rounded border border-slate-700 cursor-pointer mb-2" id="btn-send-victim-http">Enviar Web HTTP</button>
+                                </div>
+                                <div class="bg-slate-900/60 p-2.5 rounded border border-slate-800 flex flex-col items-center justify-between">
+                                    <span class="text-xs font-bold text-white mb-1">Gateway (Router)</span>
+                                    <span class="text-xs text-slate-400 mb-1.5">IP: 192.168.1.1</span>
+                                    <div class="w-full bg-slate-950 p-2 rounded text-xs text-left border border-slate-900">
+                                        <span class="text-[10px] text-slate-500 block">CACHÉ ARP:</span>
+                                        <span class="text-slate-300 font-mono block">192.168.1.10</span>
+                                        <span id="router-cache-mac" class="text-emerald-500 font-mono text-[11px] font-bold block">00:22:22 (Real)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Botones y checkboxes del simulador -->
+                            <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-900 mb-3 gap-2">
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" id="chk-ip-forward" class="rounded text-blue-500 bg-slate-800 border-slate-700">
+                                    <span class="text-xs text-slate-400 font-semibold">IP Forwarding (net.ipv4.ip_forward=1)</span>
+                                </label>
+                                <div class="flex gap-2">
+                                    <button class="btn btn-primary text-xs px-3 py-1.5" id="btn-run-arpspoof">Lanzar arpspoof</button>
+                                    <button class="btn btn-secondary text-xs px-3 py-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700" id="btn-reset-arpspoof">Reiniciar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="terminal-logs">
+                            <div class="terminal-header">
+                                <span>kali_mitm_tshark.log</span>
+                            </div>
+                            <div class="terminal-body" id="log-4">
+                                <span class="log-info">[KALI] Kali Linux escuchando tramas. En espera de órdenes...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIAPOSITIVA 6: MAC Flooding -->
+        <section class="slide" id="slide-5">
+            <div class="slide-grid">
+                <div class="theory-panel">
+                    <span class="badge red">Tema 06 / Explotación</span>
+                    <h2 class="slide-title">Explotación L2: MAC Flooding</h2>
+                    <p class="lead">Inundación volumétrica de la tabla CAM del switch para forzar un estado de Fail-Open (Hub) en el dispositivo.</p>
+                    
+                    <div class="accordion-container">
+                        <details open class="accordion-item">
+                            <summary class="accordion-title">Tabla CAM y Capacidad Física</summary>
+                            <div class="accordion-content">
+                                <p>La memoria CAM (Content Addressable Memory) mapea direcciones MAC a puertos físicos. Su capacidad de hardware es finita. Al inundarla de tramas con MACs falsas y aleatorias (usando herramientas como <code>macof</code>), la memoria se satura al 100%.</p>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">El Comportamiento Fail-Open</summary>
+                            <div class="accordion-content">
+                                <p>Cuando no caben nuevas MACs, los switches de red entran en modo <strong>Fail-Open</strong> por diseño de contingencia: en lugar de dejar de enrutar, comienzan a comportarse como un Hub, inundando todas las tramas unicast entrantes por todos sus puertos lógicos de la VLAN.</p>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Memoria TCAM en Switches</summary>
+                            <div class="accordion-content">
+                                <p>A diferencia de la tabla CAM de coincidencia binaria (0 y 1), la memoria TCAM (Ternary Content Addressable Memory) admite un estado comodín (0, 1 o "X"). Es utilizada por el hardware del switch para evaluar reglas de listas de acceso (ACLs), políticas de QoS y enrutamiento a velocidad de silicio.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="interactive-helper">
+                        <span class="helper-icon">⚡</span>
+                        <p><strong>Guía del simulador:</strong> Sube el potenciómetro de velocidad de macof para llenar la tabla CAM. Luego envía datos privados (A -> B) para capturar el tráfico copiado en Kali.</p>
+                    </div>
+                </div>
+                
+                <div class="visual-panel">
+                    <div class="widget-container">
+                        <h3 class="widget-title">Simulador de Switch Catalyst CAM Table</h3>
+                        <div class="widget-content">
+                            <div class="grid grid-cols-2 gap-4">
+                                <!-- Switch visual -->
+                                <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 flex flex-col items-center justify-between">
+                                    <span class="text-[10px] font-bold text-slate-400">Switch Catalyst</span>
+                                    <div class="grid grid-cols-5 gap-2 w-full mt-4" id="switch-ports-visual">
+                                        <div class="h-6 bg-slate-950 border border-slate-800 rounded text-[8px] flex items-center justify-center text-slate-500" id="port-mac-1">Fa0/1</div>
+                                        <div class="h-6 bg-slate-950 border border-slate-800 rounded text-[8px] flex items-center justify-center text-slate-500" id="port-mac-2">Fa0/2</div>
+                                        <div class="h-6 bg-slate-950 border border-slate-800 rounded text-[8px] flex items-center justify-center text-slate-500">Fa0/3</div>
+                                        <div class="h-6 bg-slate-950 border border-slate-800 rounded text-[8px] flex items-center justify-center text-slate-500">Fa0/4</div>
+                                        <div class="h-6 bg-red-950/20 border border-red-900/60 rounded text-[8px] flex items-center justify-center text-red-400" id="port-mac-24">Fa0/24</div>
+                                    </div>
+                                    <span class="text-[10px] text-slate-400 mt-4" id="switch-cam-status-label">Estado: Normal (Filtro Activo)</span>
+                                </div>
+                                <!-- Tabla CAM -->
+                                <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 flex flex-col h-40 overflow-y-auto">
+                                    <span class="text-[10px] font-bold text-slate-500 block mb-2 uppercase">Tabla de Direcciones CAM</span>
+                                    <div class="text-[10px] code-font space-y-1" id="cam-table-entries">
+                                        <div class="flex justify-between border-b border-slate-950 pb-1"><span>00:11:11 (PC A)</span><span>Fa0/1</span></div>
+                                        <div class="flex justify-between border-b border-slate-950 pb-1"><span>00:22:22 (PC B)</span><span>Fa0/2</span></div>
+                                        <div class="flex justify-between border-b border-slate-950 pb-1"><span>00:FF:FF (Kali)</span><span>Fa0/24</span></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Controles interactivos -->
+                            <div class="flex items-center justify-between gap-4 mt-4 bg-slate-950 p-3 rounded-lg border border-slate-900">
+                                <div class="flex-1 flex flex-col">
+                                    <label class="text-[10px] font-bold text-slate-500 mb-1">Ataque macof (Tramas falsas/s): <span id="macof-rate-val" class="text-red-400 font-mono">0</span></label>
+                                    <input type="range" id="macof-slider" min="0" max="100" value="0">
+                                </div>
+                                <div class="flex gap-2">
+                                    <button class="btn btn-primary text-xs px-3 py-1.5" id="btn-send-cam-msg">Enviar Datos Privados (A -> B)</button>
+                                    <button class="btn btn-secondary text-xs px-3 py-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700" id="btn-reset-cam-switch">Reiniciar Switch</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="terminal-logs">
+                            <div class="terminal-header">
+                                <span>switch_catalyst_violations.log</span>
+                            </div>
+                            <div class="terminal-body" id="log-5">
+                                <span class="log-info">[SYS] Switch encendido. Memoria CAM stable. Entrada total: 3 de 1000.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIAPOSITIVA 7: STP Secuestro -->
+        <section class="slide" id="slide-6">
+            <div class="slide-grid">
+                <div class="theory-panel">
+                    <span class="badge red">Tema 07 / Explotación</span>
+                    <h2 class="slide-title">Secuestro de Spanning Tree (STP)</h2>
+                    <p class="lead">Apropiación ilícita del rol de Root Bridge para forzar a que el tráfico inter-switch atraviese la interfaz del atacante.</p>
+                    
+                    <div class="accordion-container">
+                        <details open class="accordion-item">
+                            <summary class="accordion-title">El Algoritmo de Spanning Tree (802.1D)</summary>
+                            <div class="accordion-content">
+                                <p>STP desactiva lógicamente enlaces redundantes para prevenir bucles de difusión (broadcast loops). El switch con el menor <strong>Bridge ID (Prioridad + MAC)</strong> es elegido como <strong>Root Bridge</strong> (Puente Raíz). La prioridad default es <code>32768</code>.</p>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Ataque Root Bridge Hijacking</summary>
+                            <div class="accordion-content">
+                                <p>El atacante envía tramas de control de STP (<strong>BPDU</strong> - Bridge Protocol Data Units) de manera periódica, configurando una prioridad artificial de <code>0</code> y una dirección MAC baja.</p>
+                                <p class="mt-2 text-slate-300">Esto fuerza a los demás switches a reconfigurar la topología de la red, convirtiendo el puerto del atacante en el nuevo "Root Port", por lo que toda la red local fluye físicamente a través de su host.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="interactive-helper">
+                        <span class="helper-icon">💡</span>
+                        <p><strong>Instrucción del simulador:</strong> Cambia la prioridad de Kali a 0 y presiona "Inyectar BPDU". Observa cómo cambia la estructura lógica del árbol de red y cómo se abren los puertos bloqueados redundantes.</p>
+                    </div>
+                </div>
+                
+                <div class="visual-panel">
+                    <div class="widget-container">
+                        <h3 class="widget-title">Simulador de Topología de Árbol STP</h3>
+                        <div class="widget-content">
+                            <!-- Topología lógica de switches y terminal de ataque -->
+                            <div class="topology-container relative" style="height: 140px;">
+                                <div class="absolute top-[10%] left-[45%] flex flex-col items-center">
+                                    <div class="w-10 h-10 rounded bg-slate-800 border-2 border-blue-500 flex items-center justify-center text-xs text-white" id="stp-node-a">SW-A</div>
+                                    <span class="text-[8px] text-slate-500 mt-1" id="stp-label-a">Root (32768)</span>
+                                </div>
+                                <div class="absolute top-[60%] left-[15%] flex flex-col items-center">
+                                    <div class="w-10 h-10 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-white" id="stp-node-b">SW-B</div>
+                                    <span class="text-[8px] text-slate-500 mt-1">Switch B</span>
+                                </div>
+                                <div class="absolute top-[60%] right-[15%] flex flex-col items-center">
+                                    <div class="w-10 h-10 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-white" id="stp-node-c">SW-C</div>
+                                    <span class="text-[8px] text-slate-500 mt-1" id="stp-label-c">Switch C</span>
+                                </div>
+
+                                <!-- Enlaces y LEDs -->
+                                <svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 1;">
+                                    <line x1="50%" y1="20%" x2="25%" y2="70%" class="cable-line active" id="stp-link-ab" />
+                                    <line x1="50%" y1="20%" x2="75%" y2="70%" class="cable-line active" id="stp-link-ac" />
+                                    <line x1="25%" y1="70%" x2="75%" y2="70%" class="cable-line blocked" id="stp-link-bc" />
+                                </svg>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-4 mt-2 bg-slate-950 p-3 rounded-lg border border-slate-900">
+                                <div class="flex items-center space-x-2">
+                                    <label class="text-xs text-slate-400">Prioridad Kali BPDU:</label>
+                                    <input type="number" id="stp-priority-input" value="32768" min="0" max="61440" step="4096" class="w-20 bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded p-1 outline-none">
+                                </div>
+                                <div class="flex gap-2">
+                                    <button class="btn btn-primary text-xs px-3 py-1.5" id="btn-send-bpdu">Inyectar BPDU</button>
+                                    <button class="btn btn-secondary text-xs px-3 py-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700" id="btn-reset-stp">Reiniciar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="terminal-logs">
+                            <div class="terminal-header">
+                                <span>spanning_tree_analyzer.log</span>
+                            </div>
+                            <div class="terminal-body" id="log-6">
+                                <span class="log-info">[STP] Red en convergencia. Raíz legítima elegida: SW-A.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIAPOSITIVA 8: VLAN Hopping -->
+        <section class="slide" id="slide-7">
+            <div class="slide-grid">
+                <div class="theory-panel">
+                    <span class="badge red">Tema 08 / Explotación</span>
+                    <h2 class="slide-title">Evasión de Segmentación: VLAN Hopping</h2>
+                    <p class="lead">Técnicas ofensivas para saltar las fronteras de red de switches locales y acceder a segmentos restringidos sin pasar por el router.</p>
+                    
+                    <div class="accordion-container">
+                        <details open class="accordion-item">
+                            <summary class="accordion-title">Switch Spoofing (DTP Negotiate)</summary>
+                            <div class="accordion-content">
+                                <p>Ocurre si el switch tiene puertos en modo dinámico por defecto (Dynamic Auto o Dynamic Desirable). El atacante inyecta tramas DTP (Dynamic Trunking Protocol) fingiendo ser un conmutador para forzar una negociación de **enlace troncal (trunk)**, ganando acceso físico directo a todas las VLANs activas de la red corporativa.</p>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Double Tagging (VLAN Nativa)</summary>
+                            <div class="accordion-content">
+                                <p>Funciona cuando el atacante está conectado en una interfaz con la misma etiqueta que la **VLAN Nativa** del enlace troncal inter-switch (ej. VLAN 10).</p>
+                                <ul class="list-disc pl-4 mt-2 text-slate-300">
+                                    <li>El atacante envía una trama con dos cabeceras 802.1Q: la etiqueta externa (`VLAN 10` Nativa) y la interna (`VLAN 20` Víctima).</li>
+                                    <li>El switch local remueve la etiqueta externa (VLAN Nativa) antes de mandar la trama por el enlace troncal.</li>
+                                    <li>El switch remoto recibe la trama, lee la etiqueta interna (VLAN 20) y la entrega al host objetivo sin validar la procedencia original.</li>
+                                </ul>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="interactive-helper">
+                        <span class="helper-icon">⚡</span>
+                        <p><strong>Guía del simulador:</strong> Selecciona una pestaña y simula el ataque. Observa en la animación cómo se remueve la cabecera nativa y el paquete salta al puerto del servidor víctima.</p>
+                    </div>
+                </div>
+                
+                <div class="visual-panel">
+                    <div class="widget-container">
+                        <h3 class="widget-title">Simulador de Salto de VLAN</h3>
+                        <div class="widget-content">
+                            <div class="tab-header-row mb-4">
+                                <button class="btn-tab-header active" id="btn-vlan-spoofing-tab">Switch Spoofing</button>
+                                <button class="btn-tab-header" id="btn-vlan-tagging-tab">Double Tagging</button>
+                            </div>
+
+                            <!-- Contenido Switch Spoofing -->
+                            <div class="tab-content active" id="vlan-spoofing-panel">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-xs text-slate-400">Puerto de switch en modo dinámico</span>
+                                    <button class="btn btn-primary text-xs px-3 py-1.5" id="btn-send-dtp">Forzar Negociación DTP</button>
+                                </div>
+                                <div class="bg-slate-900/60 p-3 rounded border border-slate-800 text-xs flex justify-between items-center h-20" id="vlan-dtp-diagram">
+                                    <span>Host Atacante (PC)</span>
+                                    <span class="text-[9px] text-slate-500 font-mono">DTP: [None]</span>
+                                    <span class="h-[2px] bg-slate-700 flex-1 mx-3" id="vlan-dtp-line"></span>
+                                    <span>Puerto Switch (Fa0/24: Access)</span>
+                                </div>
+                            </div>
+
+                            <!-- Contenido Double Tagging -->
+                            <div class="tab-content" id="vlan-tagging-panel">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-xs text-slate-400">Atacante (VLAN 10 Nativa) -> Víctima (VLAN 20)</span>
+                                    <button class="btn btn-primary text-xs px-3 py-1.5" id="btn-send-double-tag">Lanzar Double Tagging</button>
+                                </div>
+                                <div class="topology-container relative" style="height: 100px;">
+                                    <div class="absolute top-1/2 left-[10%] -translate-y-1/2 flex flex-col items-center">
+                                        <div class="w-8 h-8 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] text-slate-300">SW-1</div>
+                                        <span class="text-[8px] text-slate-500 mt-1">Native: 10</span>
+                                    </div>
+                                    <div class="absolute top-1/2 right-[10%] -translate-y-1/2 flex flex-col items-center">
+                                        <div class="w-8 h-8 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] text-slate-300">SW-2</div>
+                                        <span class="text-[8px] text-slate-500 mt-1">Target: 20</span>
+                                    </div>
+                                    
+                                    <svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 1;">
+                                        <line x1="20%" y1="50%" x2="80%" y2="50%" class="cable-line" id="vlan-trunk-line" />
+                                    </svg>
+                                    <div class="absolute h-5 px-1.5 bg-slate-900 border border-slate-700 text-[8px] rounded flex items-center justify-center hidden packet-node-dynamic" id="vlan-tag-packet" style="left: 0; top: 0;">Tag:10,20</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="terminal-logs">
+                            <div class="terminal-header">
+                                <span>switch_trunk_monitor.log</span>
+                            </div>
+                            <div class="terminal-body" id="log-7">
+                                <span class="log-info">[SYS] Enlaces de switch activos. Puertos en modo acceso por VLAN nativa 10.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIAPOSITIVA 9: DHCP Starvation -->
+        <section class="slide" id="slide-8">
+            <div class="slide-grid">
+                <div class="theory-panel">
+                    <span class="badge red">Tema 09 / Explotación</span>
+                    <h2 class="slide-title">DHCP Starvation y Rogue Server</h2>
+                    <p class="lead">Agotamiento de pool de direcciones IP del servidor legítimo para establecer un servidor DHCP falso (Rogue) malicioso.</p>
+                    
+                    <div class="accordion-container">
+                        <details open class="accordion-item">
+                            <summary class="accordion-title">Mecánica del Protocolo DHCP (DORA)</summary>
+                            <div class="accordion-content">
+                                <p>DHCP utiliza cuatro transacciones básicas sin cifrar: <strong>Discover</strong> (Broadcast de cliente), <strong>Offer</strong> (Unicast de servidor), <strong>Request</strong> (Broadcast de cliente) y <strong>Ack</strong> (Unicast de servidor).</p>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Fase 1: DHCP Starvation (Agotamiento)</summary>
+                            <div class="accordion-content">
+                                <p>El atacante realiza solicitudes masivas de DHCP Discover, falsificando una dirección MAC de origen distinta en cada paquete, forzando al servidor legítimo a asignar todas sus direcciones IP disponibles en el pool hasta vaciarlo.</p>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Fase 2: Servidor DHCP Rogue (Falso)</summary>
+                            <div class="accordion-content">
+                                <p>Una vez agotado el pool real, el atacante levanta un servidor DHCP falso. Cuando un cliente se conecte y pida IP, el Rogue Server responderá primero, configurando al cliente con su propia IP como Gateway y DNS. Esto permite desviar todo el tráfico de internet hacia Kali.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="interactive-helper">
+                        <span class="helper-icon">⚡</span>
+                        <p><strong>Guía del simulador:</strong> Presiona 'Agotar Pool Real', luego 'Habilitar Rogue DHCP' y finalmente conecta un cliente para ver la suplantación de gateway exitosa.</p>
+                    </div>
+                </div>
+                
+                <div class="visual-panel">
+                    <div class="widget-container">
+                        <h3 class="widget-title">Simulador de Ataque DHCP DHCPv4</h3>
+                        <div class="widget-content">
+                            <div class="grid grid-cols-3 gap-3 text-center mb-4">
+                                <div class="bg-slate-900/60 p-2.5 rounded border border-slate-800">
+                                    <span class="text-xs font-bold text-white block mb-1">Servidor DHCP Real</span>
+                                    <span class="text-[9px] text-slate-500 block mb-2">IP: 10.10.0.1</span>
+                                    <div class="text-[9px] code-font w-full text-left bg-slate-950 p-2 rounded border border-slate-900" id="dhcp-pool-val">
+                                        Pool: 5 IPs libres
+                                    </div>
+                                </div>
+                                <div class="bg-slate-900/60 p-2.5 rounded border border-slate-800" id="dhcp-rogue-container">
+                                    <span class="text-xs font-bold text-slate-400 block mb-1" id="dhcp-rogue-title">Rogue Server Off</span>
+                                    <span class="text-[9px] text-slate-500 block mb-2">IP: 10.10.0.99</span>
+                                    <div class="text-[9px] text-slate-400 block font-mono" id="dhcp-rogue-status">Estado: Inactivo</div>
+                                </div>
+                                <div class="bg-slate-900/60 p-2.5 rounded border border-slate-800">
+                                    <span class="text-xs font-bold text-white block mb-2">Nuevo Cliente</span>
+                                    <button class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-[8px] px-2 py-0.5 rounded border border-slate-700 cursor-pointer mb-2 w-full" id="btn-dhcp-connect-client">Pedir IP (Discover)</button>
+                                    <div class="text-[8px] code-font text-left bg-slate-950 p-2 rounded border border-slate-900 w-full" id="dhcp-client-config-box">
+                                        IP: [Vacío]<br>GW: [Vacío]
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-4 bg-slate-950 p-3 rounded-lg border border-slate-900">
+                                <button class="btn btn-secondary text-xs px-3 py-1.5" id="btn-dhcp-starve-attack">Agotar Pool Real</button>
+                                <button class="btn btn-primary text-xs px-3 py-1.5" id="btn-dhcp-rogue-attack">Habilitar Rogue DHCP</button>
+                                <button class="btn btn-secondary text-xs px-3 py-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700" id="btn-reset-dhcp">Reiniciar</button>
+                            </div>
+                        </div>
+                        <div class="terminal-logs">
+                            <div class="terminal-header">
+                                <span>dhcp_daemon.log</span>
+                            </div>
+                            <div class="terminal-body" id="log-8">
+                                <span class="log-info">[DHCP] Escuchando peticiones broadcast en puerto UDP 67.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIAPOSITIVA 10: IPv6 NDP/RA -->
+        <section class="slide" id="slide-9">
+            <div class="slide-grid">
+                <div class="theory-panel">
+                    <span class="badge blue">Tema 10 / Explotación</span>
+                    <h2 class="slide-title">Seguridad en IPv6: NDP & RA</h2>
+                    <p class="lead">Las diferencias en Capa 2/3 para el protocolo IPv6 y cómo actúan los ataques lógicos de Neighbor Discovery.</p>
+                    
+                    <div class="accordion-container">
+                        <details open class="accordion-item">
+                            <summary class="accordion-title">NDP (Neighbor Discovery Protocol - RFC 4861)</summary>
+                            <div class="accordion-content">
+                                <p>IPv6 no cuenta con ARP. En su lugar utiliza el protocolo NDP basado en mensajes de tipo ICMPv6:</p>
+                                <ul class="list-disc pl-4 mt-2">
+                                    <li><strong>Router Solicitation (RS - Tipo 133):</strong> Solicitud de router.</li>
+                                    <li><strong>Router Advertisement (RA - Tipo 134):</strong> Anuncio periódico de router.</li>
+                                    <li><strong>Neighbor Solicitation (NS - Tipo 135):</strong> Consulta de vecino (IP a MAC).</li>
+                                    <li><strong>Neighbor Advertisement (NA - Tipo 136):</strong> Respuesta de vecino.</li>
+                                </ul>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">NDP Spoofing y RA Hijacking</summary>
+                            <div class="accordion-content">
+                                <p>Al no tener autenticación nativa, IPv6 NDP es vulnerable a:</p>
+                                <ul class="list-disc pl-4 mt-2 text-slate-300">
+                                    <li><strong>NDP Spoofing:</strong> Envío de mensajes NA falsificados (Tipo 136) para asociar la MAC de Kali a la IP local del router legítimo.</li>
+                                    <li><strong>Rogue Router Advertisement:</strong> Inundación de mensajes RA falsos (Tipo 134) con prioridad de enrutador "Alta" para forzar al cliente, mediante SLAAC, a autoconfigurarse una IP secundaria y Gateway malicioso.</li>
+                                </ul>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="interactive-helper">
+                        <span class="helper-icon">⚡</span>
+                        <p><strong>Guía del simulador:</strong> Presiona NDP Spoofing para envenenar la tabla de vecinos del host cliente, o RA Spoofing para secuestrar el enrutamiento IPv6.</p>
+                    </div>
+                </div>
+                
+                <div class="visual-panel">
+                    <div class="widget-container">
+                        <h3 class="widget-title">Simulador de NDP y RA en IPv6</h3>
+                        <div class="widget-content">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 flex flex-col justify-between h-40">
+                                    <span class="text-xs font-bold text-slate-400">Neighbor Cache del Cliente</span>
+                                    <div class="w-full text-[10px] code-font bg-slate-950 p-2.5 rounded border border-slate-900" id="ipv6-neighbor-cache-box">
+                                        fe80::1 -> 00:22:22 (Real)
+                                    </div>
+                                </div>
+                                <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 flex flex-col justify-between h-40">
+                                    <span class="text-xs font-bold text-slate-400">Gateway del Host (SLAAC)</span>
+                                    <div class="w-full text-[10px] code-font bg-slate-950 p-2.5 rounded border border-slate-900 text-center" id="ipv6-gateway-status-box">
+                                        fe80::1 (Legítimo)
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-4 mt-4 bg-slate-950 p-3 rounded-lg border border-slate-900">
+                                <button class="btn btn-secondary text-xs px-3 py-1.5" id="btn-ipv6-ndp">NDP Spoofing (136)</button>
+                                <button class="btn btn-primary text-xs px-3 py-1.5" id="btn-ipv6-ra">Rogue RA (134)</button>
+                                <button class="btn btn-secondary text-xs px-3 py-1.5 bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700" id="btn-reset-ipv6">Reiniciar</button>
+                            </div>
+                        </div>
+                        <div class="terminal-logs">
+                            <div class="terminal-header">
+                                <span>ipv6_ndp_sniffer.log</span>
+                            </div>
+                            <div class="terminal-body" id="log-9">
+                                <span class="log-info">[SYS] NDP escuchando paquetes ICMPv6 de vecino en multicast.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIAPOSITIVA 11: Terminal Kali -->
+        <section class="slide" id="slide-10">
+            <div class="slide-grid">
+                <div class="theory-panel">
+                    <span class="badge blue">Tema 11 / Laboratorio Ofensivo</span>
+                    <h2 class="slide-title">Laboratorio Ofensivo en Kali Linux</h2>
+                    <p class="lead">Uso práctico de comandos y herramientas en el sistema operativo de auditoría para interceptar tráfico de red local.</p>
+                    
+                    <div class="accordion-container">
+                        <details open class="accordion-item">
+                            <summary class="accordion-title">Paso 1: Mapear Host Activos con arp-scan</summary>
+                            <div class="accordion-content">
+                                <p><code>sudo arp-scan -I eth0 --localnet</code></p>
+                                <p class="mt-1 text-slate-400">Envía paquetes ARP Request de difusión y devuelve una tabla ordenada de todas las IPs activas y sus correspondientes MACs en la subred física.</p>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Paso 2: arpspoof & Kernel Forwarding</summary>
+                            <div class="accordion-content">
+                                <p>Primero se habilita el enrutamiento: <code>sysctl -w net.ipv4.ip_forward=1</code>. Luego se envenena bidireccionalmente:</p>
+                                <code class="text-[10px] block bg-slate-950 p-1 rounded font-mono mt-1 text-red-400">arpspoof -i eth0 -t 192.168.1.10 192.168.1.1</code>
+                                <code class="text-[10px] block bg-slate-950 p-1 rounded font-mono mt-1 text-red-400">arpspoof -i eth0 -t 192.168.1.1 192.168.1.10</code>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Paso 3: Capturar Credenciales con tshark</summary>
+                            <div class="accordion-content">
+                                <p><code>tshark -i eth0 -Y "http.request.method == 'POST'"</code></p>
+                                <p class="mt-1 text-slate-400">Permite filtrar los paquetes HTTP interceptados, extrayendo las credenciales ingresadas en campos POST de texto plano sin cifrar.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="interactive-helper">
+                        <span class="helper-icon">⚡</span>
+                        <p><strong>Instrucción del simulador:</strong> Presiona en orden secuencial los comandos rápidos del panel para ver cómo se ejecuta el ataque real en una shell interactiva de Kali Linux.</p>
+                    </div>
+                </div>
+                
+                <div class="visual-panel">
+                    <div class="widget-container">
+                        <h3 class="widget-title">Terminal Bash de Kali Linux (Simulador)</h3>
+                        <div class="widget-content flex flex-col justify-start">
+                            <div class="console-command-grid">
+                                <button class="btn-console-cmd" id="btn-cmd-arpscan">1. sudo arp-scan -I eth0 --localnet</button>
+                                <button class="btn-console-cmd" id="btn-cmd-forward">2. sudo sysctl -w net.ipv4.ip_forward=1</button>
+                                <button class="btn-console-cmd" id="btn-cmd-arpspoof">3. arpspoof -i eth0 -t [Víctima] [Gateway]</button>
+                                <button class="btn-console-cmd" id="btn-cmd-tshark">4. tshark -i eth0 -Y "http.request.method == 'POST'"</button>
+                            </div>
+
+                            <!-- Consola terminal visual -->
+                            <div class="cli-console">
+                                <div class="cli-console-header">
+                                    <span class="cli-console-title">root@kali:~</span>
+                                    <div class="cli-console-controls">
+                                        <div class="cli-dot red"></div>
+                                        <div class="cli-dot yellow"></div>
+                                        <div class="cli-dot green"></div>
+                                    </div>
+                                </div>
+                                <div class="cli-console-body" id="kali-console-output">
+                                    <span class="cli-prompt kali">root@kali:~#</span> <span class="animate-pulse">_</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="terminal-logs">
+                            <div class="terminal-header">
+                                <span>kali_os_daemon.log</span>
+                            </div>
+                            <div class="terminal-body" id="log-10">
+                                <span class="log-info">[SYS] Kali Linux cargado. Interfaces de red eth0 activas.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIAPOSITIVA 12: Mitigaciones Cisco -->
+        <section class="slide" id="slide-11">
+            <div class="slide-grid">
+                <div class="theory-panel">
+                    <span class="badge green">Tema 12 / Mitigación y Defensa</span>
+                    <h2 class="slide-title">Mitigaciones y Hardening Cisco IOS</h2>
+                    <p class="lead">Configuración activa de comandos en el switch corporativo para neutralizar ataques de inundación, spoofing y STP.</p>
+                    
+                    <div class="accordion-container">
+                        <details open class="accordion-item">
+                            <summary class="accordion-title">Port-Security (Control MAC por puerto)</summary>
+                            <div class="accordion-content">
+                                <p>Limita el número máximo de MACs permitidas en una interfaz física. En caso de violación, apaga el puerto automáticamente:</p>
+                                <code class="text-[10px] block bg-slate-950 p-1.5 rounded font-mono mt-1 text-blue-400">switchport port-security violation shutdown</code>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">DHCP Snooping & DAI (Inspección ARP)</summary>
+                            <div class="accordion-content">
+                                <p><strong>DHCP Snooping:</strong> Valida los puertos lógicos de origen DHCP, permitiendo tramas del servidor real solo en puertos confiables (trust).</p>
+                                <p class="mt-1 font-semibold"><strong>DAI (Dynamic ARP Inspection):</strong> Compara las tramas ARP entrantes contra la base de datos vinculante de DHCP Snooping para descartar paquetes no declarados en el segmento local.</p>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Protección de STP (BPDU Guard & Root Guard)</summary>
+                            <div class="accordion-content">
+                                <p><strong>BPDU Guard:</strong> Apaga el puerto si detecta un BPDU entrante (en puertos de acceso de usuario).</p>
+                                <p class="mt-1"><strong>Root Guard:</strong> Evita la elección de switches externos no autorizados como raíz de la topología STP.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="interactive-helper">
+                        <span class="helper-icon">⚙</span>
+                        <p><strong>Guía del simulador:</strong> Configura Port-Security, DHCP Snooping o BPDU Guard. Luego haz clic en "Probar Ataques" para observar los bloqueos y alertas en la shell del switch.</p>
+                    </div>
+                </div>
+                
+                <div class="visual-panel">
+                    <div class="widget-container">
+                        <h3 class="widget-title">Consola Switch Cisco IOS CLI</h3>
+                        <div class="widget-content flex flex-col justify-start">
+                            <div class="console-command-grid">
+                                <button class="btn-console-cmd" id="btn-mit-portsec">Configurar Port-Security (MAC Flooding)</button>
+                                <button class="btn-console-cmd" id="btn-mit-dhcpdai">Configurar DHCP Snooping y DAI (MitM)</button>
+                                <button class="btn-console-cmd" id="btn-mit-bpduguard">Configurar STP BPDU Guard (Secuestro)</button>
+                                <button class="btn-console-cmd active" id="btn-mit-test-defense">Probar Resistencia de Red</button>
+                            </div>
+
+                            <div class="cli-console">
+                                <div class="cli-console-header">
+                                    <span class="cli-console-title">SwitchCatalyst-2960#</span>
+                                    <div class="cli-console-controls">
+                                        <div class="cli-dot red"></div>
+                                        <div class="cli-dot yellow"></div>
+                                        <div class="cli-dot green"></div>
+                                    </div>
+                                </div>
+                                <div class="cli-console-body" id="cisco-console-output">
+                                    <span class="cli-prompt cisco">Switch#</span> <span class="animate-pulse">_</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="terminal-logs">
+                            <div class="terminal-header">
+                                <span>cisco_switch_violations.log</span>
+                            </div>
+                            <div class="terminal-body" id="log-11">
+                                <span class="log-info">[SWITCH] Consola IOS activa. Interfaces FastEthernet listas.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIAPOSITIVA 13: 802.1X RADIUS -->
+        <section class="slide" id="slide-12">
+            <div class="slide-grid">
+                <div class="theory-panel">
+                    <span class="badge green">Tema 13 / Seguridad de Acceso</span>
+                    <h2 class="slide-title">Autenticación IEEE 802.1X / RADIUS</h2>
+                    <p class="lead">El control de acceso definitivo a nivel de puerto físico que bloquea todo el tráfico de datos hasta que el host se autentique lógicamente.</p>
+                    
+                    <div class="accordion-container">
+                        <details open class="accordion-item">
+                            <summary class="accordion-title">Arquitectura AAA (RADIUS/ISE)</summary>
+                            <div class="accordion-content">
+                                <p>La infraestructura está compuesta de tres elementos clave:</p>
+                                <ul class="list-disc pl-4 mt-2">
+                                    <li><strong>Suplicante:</strong> Host cliente que solicita el acceso (utiliza tramas EAPOL).</li>
+                                    <li><strong>Autenticador:</strong> El switch de red, que abre/cierra lógicamente el puerto.</li>
+                                    <li><strong>Servidor de Autenticación (RADIUS/Cisco ISE):</strong> Revisa la base de datos corporativa.</li>
+                                </ul>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Asignación Dinámica de VLAN (Dynamic VLAN)</summary>
+                            <div class="accordion-content">
+                                <p>Al completarse la autenticación, el servidor RADIUS devuelve un <code>Access-Accept</code> con atributos IETF específicos (Tunnel-Type = 13, Tunnel-Medium-Type = 6, Tunnel-Private-Group-ID = "VLAN ID"). El switch los procesa y coloca automáticamente el puerto físico en la VLAN asignada al perfil del usuario.</p>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Protocolos EAP: PEAP vs. TLS</summary>
+                            <div class="accordion-content">
+                                <p><strong>EAP-PEAP:</strong> Autenticación simple basada en usuario y contraseña corporativa, protegida bajo un túnel SSL/TLS cifrado del lado del servidor.</p>
+                                <p class="mt-1 font-semibold"><strong>EAP-TLS:</strong> Autenticación fuerte que exige certificados digitales firmados tanto en el cliente como en el servidor. Provee la máxima seguridad local posible.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="interactive-helper">
+                        <span class="helper-icon">💡</span>
+                        <p><strong>Guía del simulador:</strong> Selecciona un usuario en el formulario. Envía las credenciales mediante EAPOL para ver cómo viajan los paquetes RADIUS y cómo se asigna la VLAN en el puerto del switch.</p>
+                    </div>
+                </div>
+                
+                <div class="visual-panel">
+                    <div class="widget-container">
+                        <h3 class="widget-title">Simulador de Control de Acceso 802.1X</h3>
+                        <div class="widget-content">
+                            <div class="grid grid-cols-2 gap-4">
+                                <!-- Formulario EAPOL -->
+                                <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 flex flex-col justify-between">
+                                    <span class="text-xs font-bold text-slate-400 block mb-2">Suplicante (Formulario de Login)</span>
+                                    <div class="space-y-3">
+                                        <div class="cvss-selector-item">
+                                            <label for="auth-username">Usuario corporativo:</label>
+                                            <select id="auth-username" class="simulation-select w-full">
+                                                <option value="dev_sistemas">dev_sistemas (VLAN 40)</option>
+                                                <option value="user_finanzas">user_finanzas (VLAN 30)</option>
+                                                <option value="intruder">intruder_hack (Rechazar)</option>
+                                            </select>
+                                        </div>
+                                        <div class="cvss-selector-item">
+                                            <label>Contraseña:</label>
+                                            <input type="password" id="auth-password" value="••••••••" class="bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded p-1.5 outline-none" disabled>
+                                        </div>
+                                        <button class="btn btn-primary text-xs px-3 py-1.5 w-full" id="btn-submit-8021x">Iniciar Autenticación (EAPOL)</button>
+                                    </div>
+                                </div>
+
+                                <!-- Diagrama e indicador de puerto -->
+                                <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 flex flex-col items-center justify-between">
+                                    <span class="text-xs font-bold text-slate-400 mb-2">Estado de Puerto Fa0/5</span>
+                                    <div class="w-16 h-16 rounded-full bg-slate-950 border-4 border-slate-800 flex items-center justify-center text-[10px] text-slate-500 font-bold transition duration-300" id="auth-port-led">
+                                        Bloqueado
+                                    </div>
+                                    <div class="text-[10px] text-slate-400 text-center w-full mt-2" id="auth-status-desc">
+                                        Esperando credenciales EAPOL...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="terminal-logs">
+                            <div class="terminal-header">
+                                <span>radius_server_ise.log</span>
+                            </div>
+                            <div class="terminal-body" id="log-12">
+                                <span class="log-info">[RADIUS] Servidor ISE en escucha de peticiones Access-Request en puerto 1812.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIAPOSITIVA 14: Cuestionario / Trivia -->
+        <section class="slide" id="slide-13">
+            <div class="slide-grid">
+                <div class="theory-panel">
+                    <span class="badge blue">Evaluación / Feedback</span>
+                    <h2 class="slide-title">Cuestionario Académico</h2>
+                    <p class="lead">Preguntas y respuestas estructuradas para consolidar los conceptos teóricos explicados en la exposición.</p>
+                    
+                    <div class="accordion-container">
+                        <details open class="accordion-item">
+                            <summary class="accordion-title">Instrucciones</summary>
+                            <div class="accordion-content">
+                                <p>Este módulo permite evaluar la comprensión técnica de las debilidades de Capa 2 y las estrategias de endurecimiento explicadas.</p>
+                                <p class="mt-2 text-slate-400">Selecciona la opción correcta en cada una de las preguntas de la sección de simulación. Recibirás retroalimentación técnica del porqué de la respuesta.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="interactive-helper">
+                        <span class="helper-icon">❓</span>
+                        <p><strong>Cuestionario interactivo:</strong> Responde a cada pregunta para ir aumentando tu puntuación. Puedes reiniciar el cuestionario en cualquier momento.</p>
+                    </div>
+                </div>
+                
+                <div class="visual-panel">
+                    <div class="widget-container">
+                        <h3 class="widget-title">Evaluador de Comprensión de Seguridad</h3>
+                        <div class="widget-content">
+                            <div class="trivia-wrapper">
+                                <div class="trivia-question-box" id="trivia-question-title">
+                                    Cargando pregunta...
+                                </div>
+                                <div class="trivia-options-list" id="trivia-options-container">
+                                    <!-- Opciones de botones se inyectarán desde simulations.js -->
+                                </div>
+                                <div class="trivia-feedback-panel" id="trivia-feedback-text">
+                                    En espera de selección de opción...
+                                </div>
+                                <div class="trivia-score-row">
+                                    <button class="btn btn-secondary text-xs" id="btn-restart-trivia-game">Reiniciar Cuestionario</button>
+                                    <span class="trivia-score-label">Puntuación: <span class="trivia-score-val" id="trivia-score-counter">0 / 4</span></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="terminal-logs">
+                            <div class="terminal-header">
+                                <span>trivia_engine.log</span>
+                            </div>
+                            <div class="terminal-body" id="log-13">
+                                <span class="log-info">[TRIVIA] Motor inicializado. Preguntas de auditoría cargadas.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIAPOSITIVA 15: Conclusiones -->
+        <section class="slide" id="slide-14">
+            <div class="slide-grid">
+                <div class="theory-panel">
+                    <span class="badge green">Tema 14 / Cierre</span>
+                    <h2 class="slide-title">Conclusiones y Resiliencia de Red</h2>
+                    <p class="lead">Las directrices obligatorias de diseño seguro y las mejores prácticas para evitar subversión de Capa 2/3 en redes empresariales.</p>
+                    
+                    <div class="accordion-container">
+                        <details open class="accordion-item">
+                            <summary class="accordion-title">La Capa 2 Como Cimiento Crítico</summary>
+                            <div class="accordion-content">
+                                <p>Toda la seguridad de software lógica superior (como cortafuegos de aplicación o antivirus) es vulnerable a interceptación si un atacante físico o interno puede subvertir la tabla ARP o el direccionamiento DHCP en la red local de oficinas.</p>
+                            </div>
+                        </details>
+                        <details class="accordion-item">
+                            <summary class="accordion-title">Resiliencia y Principio Zero-Trust</summary>
+                            <div class="accordion-content">
+                                <p>Debemos erradicar el modelo de confianza implícita clásico en protocolos locales (que data de las especificaciones RFC de los años 80) e imponer políticas estrictas de endurecimiento en los switches:</p>
+                                <ul class="list-disc pl-4 mt-2">
+                                    <li>Activar obligatoriamente DHCP Snooping y DAI en todas las VLANs de la organización.</li>
+                                    <li>Implementar Port-Security con apagado automático en interfaces críticas de acceso.</li>
+                                    <li>Aislar la VLAN Nativa cambiando su identificador por defecto (VLAN 1) y desactivar DTP en puertos de usuarios finales.</li>
+                                    <li>Configurar control de accesos robusto IEEE 802.1X para autenticar hosts físicamente.</li>
+                                </ul>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="interactive-helper">
+                        <span class="helper-icon">🛡️</span>
+                        <p><strong>Simulador final:</strong> Haz clic en 'Activar Escudo de Red' para securizar completamente los switches de la organización y observar la neutralización de vectores de ataque.</p>
+                    </div>
+                </div>
+                
+                <div class="visual-panel">
+                    <div class="widget-container">
+                        <h3 class="widget-title">Simulador de Topología Securizada</h3>
+                        <div class="widget-content">
+                            <!-- Visual de red blindada y escudo -->
+                            <div class="glass-panel text-center flex flex-col items-center justify-center max-w-lg space-y-4 relative overflow-hidden" id="final-shield-box">
+                                <div class="absolute inset-0 bg-emerald-500/5 transition-opacity duration-300 opacity-0" id="final-shield-overlay"></div>
+                                <div class="relative w-16 h-16 mb-2">
+                                    <div class="absolute inset-0 bg-slate-500/20 rounded-full" id="shield-ping"></div>
+                                    <div class="relative flex items-center justify-center w-16 h-16 rounded-full bg-slate-800/40 border border-slate-700 text-slate-400 text-2xl font-bold transition duration-300" id="final-shield-icon">🛡️</div>
+                                </div>
+                                <h4 class="text-white text-lg font-bold" id="final-shield-title">Red Corporativa Convencional</h4>
+                                <p class="text-xs text-slate-400 leading-relaxed" id="final-shield-desc">
+                                    En este estado, los switches no tienen activas contramedidas de mitigación en Capa 2/3. La red es vulnerable a envenenamiento e inundación.
+                                </p>
+                                <div class="flex gap-2">
+                                    <button class="btn btn-primary px-4 py-2" id="btn-apply-final-shield">Activar Escudo de Red (Zero Trust)</button>
+                                    <button class="btn btn-secondary px-3 py-2" id="btn-restart-presentation-loop">Reiniciar Presentación</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="terminal-logs">
+                            <div class="terminal-header">
+                                <span>resilience_shield.log</span>
+                            </div>
+                            <div class="terminal-body" id="log-14">
+                                <span class="log-warning">[WARN] Red corporativa vulnerable. Mitigaciones desactivadas.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de la Aplicación -->
+    <footer class="app-footer">
+        <div class="footer-left">
+            <span class="keyboard-hint font-medium">Usa <kbd class="px-1 bg-slate-800 border border-slate-700 rounded text-xs">&rarr;</kbd> o <kbd class="px-1 bg-slate-800 border border-slate-700 rounded text-xs">Espacio</kbd> para avanzar</span>
+        </div>
+        <div class="slide-indicator" id="slideIndicator">1 / 15</div>
+        <div class="footer-right flex items-center gap-2">
+            <button id="prevBtn" class="btn btn-secondary" disabled>Anterior</button>
+            <button id="playBtn" class="btn btn-secondary">▶</button>
+            <button id="nextBtn" class="btn btn-primary">Siguiente</button>
+        </div>
+    </footer>
+
+    <!-- Modal de Ayuda (Atajos del teclado) -->
+    <div class="modal-overlay" id="helpModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Atajos de Teclado del Presentador</h3>
+                <button class="btn-close" id="helpClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <table class="shortcuts-table">
+                    <tr>
+                        <td><kbd>&rarr;</kbd> o <kbd>Espacio</kbd></td>
+                        <td>Avanzar a la siguiente diapositiva</td>
+                    </tr>
+                    <tr>
+                        <td><kbd>&larr;</kbd></td>
+                        <td>Retroceder a la diapositiva anterior</td>
+                    </tr>
+                    <tr>
+                        <td><kbd>I</kbd> o <kbd>M</kbd></td>
+                        <td>Abrir / Cerrar el menú lateral (Índice)</td>
+                    </tr>
+                    <tr>
+                        <td><kbd>P</kbd></td>
+                        <td>Activar / Pausar reproducción automática (Autoplay)</td>
+                    </tr>
+                    <tr>
+                        <td><kbd>Esc</kbd></td>
+                        <td>Cerrar menús y ventanas de ayuda</td>
+                    </tr>
+                </table>
+                <p class="modal-note">Para exponer en pantalla completa en el aula de clases, presione <kbd class="px-1 bg-slate-800 border border-slate-700 rounded text-[10px]">F11</kbd> en su navegador web.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE SIMULACIONES Y CONTROLADORES -->
+    <script src="simulations.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
